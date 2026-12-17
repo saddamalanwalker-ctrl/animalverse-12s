@@ -26,3 +26,5 @@ Expected URL: https://saddamhosen7k.github.io/animalverse-studio/
 This studio does not generate images or request image uploads. Character identity and continuity are described through text profiles and prompt rules. Exact character or voice consistency still depends on the external video/TTS model and its reference-conditioning capabilities.
 
 Project autosave is local to the current browser. Export JSON backups regularly.
+
+Deployment note: If the first deployment reports that Pages is not configured, open **Settings → Pages**, select **GitHub Actions**, then rerun the Pages workflow from the **Actions** tab.

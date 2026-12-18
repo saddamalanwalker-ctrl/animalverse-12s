@@ -53,29 +53,45 @@ jobs:
           const { chromium } = require(require('path').join(process.cwd(),'node_modules','playwright'));
           (async()=>{
             const browser=await chromium.launch({headless:true});
-            const page=await browser.newPage({acceptDownloads:true});
+            const context=await browser.newContext({acceptDownloads:true});
+            await context.grantPermissions(['clipboard-read','clipboard-write']);
+            const page=await context.newPage();
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
             await page.goto('http://127.0.0.1:4173/index.html');
             await page.waitForTimeout(500);
             if(errors.length) throw new Error('Startup JS error: '+errors.join(' | '));
-            await page.locator('#storyInput').fill('A test story for AnimalVerse.');
-            await page.locator('#breakdownInput').fill('SCENE 01 — Opening\\nACTION: Roko Bhai enters the room.\\nDIALOGUE: কী খবর?\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION IDS: LOC-001');
+
+            // The app intentionally uses read-only textareas populated by its PASTE buttons.
+            await page.locator('#storyBox summary').click();
+            await page.evaluate(()=>navigator.clipboard.writeText('A test story for AnimalVerse.'));
+            await page.locator('#pasteStory').click();
+            await page.waitForFunction(()=>document.querySelector('#storyInput').value==='A test story for AnimalVerse.');
+
+            await page.locator('#breakdownBox summary').click();
+            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\\nACTION: Roko Bhai enters the room.\\nDIALOGUE: কী খবর?\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION IDS: LOC-001'));
+            await page.locator('#pasteBreakdown').click();
+            await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
+
             await page.locator('#saveAll').click();
             if(!(await page.locator('#toast').innerText()).toLowerCase().includes('saved')) throw new Error('Local Save button did not respond');
-            await page.locator('#addEpisode').click();
-            if(await page.locator('#episodeSelect option').count()!==2) throw new Error('New Episode button failed');
+
             await page.locator('#buildScenes').click();
             if(await page.locator('#sceneList .scene-item').count()!==1) throw new Error('BUILD button failed');
             await page.locator('#scenesTab').click();
             if(!(await page.locator('#scenesView').evaluate(e=>e.classList.contains('active')))) throw new Error('SCENES tab failed');
             await page.locator('#storyTab').click();
             if(!(await page.locator('#storyView').evaluate(e=>e.classList.contains('active')))) throw new Error('STORY tab failed');
+
+            await page.locator('#addEpisode').click();
+            if(await page.locator('#episodeSelect option').count()!==2) throw new Error('New Episode button failed');
+
             const downloadPromise=page.waitForEvent('download');
             await page.locator('#downloadBackup').click();
             await downloadPromise;
             await page.locator('#restoreBackup').click();
             if(await page.locator('#backupFile').count()===0) throw new Error('Restore file input missing');
+
             await page.evaluate(()=>window.confirm=()=>true);
             const popupPromise=page.waitForEvent('popup');
             await page.locator('#masterLogTrigger').click();
@@ -83,10 +99,11 @@ jobs:
             await popup.waitForLoadState();
             if(!(await popup.locator('body').innerText()).includes('Master')) throw new Error('Master Log did not open');
             await popup.close();
+
             await page.evaluate(()=>window.confirm=()=>true);
             await page.locator('#resetHistory').click();
             if(errors.length) throw new Error('Browser JS errors: '+errors.join(' | '));
-            console.log('PASS: startup, save, new episode, build scenes, tabs, backup download, restore control, master log, clear all');
+            console.log('PASS: startup, clipboard paste, local save, build scenes, tabs, new episode, backup download, restore control, master log, clear all');
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

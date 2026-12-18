@@ -329,8 +329,11 @@ body{background:radial-gradient(ellipse at 50% -20%,#252525 0,transparent 55%),v
 }
 
 
-/* Kiwi Browser compatibility: keep the studio title readable without text clipping */
-.brand h1{background:none!important;background-image:none!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;-webkit-text-fill-color:#e8dfc9!important;color:#e8dfc9!important}
+/* Premium soft ivory gradient title with a readable fallback for Kiwi Browser */
+.brand h1{color:#e9e6de!important;-webkit-text-fill-color:#e9e6de!important;background:none!important;background-image:none!important;text-shadow:0 1px 10px #ffffff0a}
+@supports (-webkit-background-clip:text) or (background-clip:text){
+  .brand h1{background-image:linear-gradient(180deg,#fbfaf6 0%,#e8e5dc 48%,#c9c5ba 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+}
 /* Notification hosts stay invisible while empty; notify() reveals the active message */
 .toast:empty{display:none!important}
 </style></head><body><main class="wrap">

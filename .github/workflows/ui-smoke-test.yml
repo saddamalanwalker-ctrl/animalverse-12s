@@ -18,9 +18,9 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('index.html',encoding='utf-8').read()
-          scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',s,re.I)
+          scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline script found'
-          open('/tmp/app.js','w',encoding='utf-8').write('\\n'.join(scripts))
+          open('/tmp/app.js','w',encoding='utf-8').write('\n'.join(scripts))
           PY
           node --check /tmp/app.js
       - name: Install browser test tools
@@ -41,9 +41,9 @@ jobs:
             await page.waitForTimeout(500);
             if(errors.length) throw new Error('Startup JS error: '+errors.join(' | '));
             await page.locator('#storyInput').fill('A test story for AnimalVerse.');
-            await page.locator('#breakdownInput').fill('SCENE 01 — Opening\\nACTION: Roko Bhai enters the room.\\nDIALOGUE: কী খবর?\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION IDS: LOC-001');
+            await page.locator('#breakdownInput').fill('SCENE 01 — Opening\nACTION: Roko Bhai enters the room.\nDIALOGUE: কী খবর?\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION IDS: LOC-001');
             await page.locator('#saveAll').click();
-            if(!(await page.locator('#toast').innerText()).includes('saved')) throw new Error('Local Save button did not respond');
+            if(!(await page.locator('#toast').innerText()).toLowerCase().includes('saved')) throw new Error('Local Save button did not respond');
             await page.locator('#addEpisode').click();
             if(await page.locator('#episodeSelect option').count()!==2) throw new Error('New Episode button failed');
             await page.locator('#buildScenes').click();
@@ -56,7 +56,7 @@ jobs:
             await page.locator('#downloadBackup').click();
             await downloadPromise;
             await page.locator('#restoreBackup').click();
-            if(!(await page.locator('#backupFile').isVisible().catch(()=>false)) && await page.locator('#backupFile').count()===0) throw new Error('Restore file input missing');
+            if(await page.locator('#backupFile').count()===0) throw new Error('Restore file input missing');
             await page.evaluate(()=>window.confirm=()=>true);
             const popupPromise=page.waitForEvent('popup');
             await page.locator('#masterLogTrigger').click();

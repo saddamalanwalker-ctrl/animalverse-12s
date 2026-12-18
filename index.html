@@ -278,18 +278,19 @@ body{background:radial-gradient(ellipse at 50% -20%,#252525 0,transparent 55%),v
 }
 
 
-/* Match every CLEAR control to the Clear All warning style */
-.clear-btn{
+/* CLEAR and CLEAR ALL share one identical warning-button appearance */
+.save-action-danger,.clear-btn{
   border:1px solid #704040!important;
-  background:linear-gradient(180deg,#281919,#1b1111)!important;
-  color:#e1a3a3!important;
-  box-shadow:inset 0 1px #ffffff0a,0 0 0 1px #70404022;
+  border-radius:8px;
+  background:var(--panel,#151515)!important;
+  color:var(--text,#f1f1f2)!important;
+  box-shadow:none!important;
 }
-.clear-btn:hover,.clear-btn:focus-visible{
-  border-color:#a45b55!important;
-  background:linear-gradient(180deg,#352020,#241414)!important;
-  color:#ffd0ca!important;
-  box-shadow:0 0 0 2px #70404044,inset 0 1px #ffffff0c;
+.save-action-danger:hover,.clear-btn:hover,
+.save-action-danger:focus-visible,.clear-btn:focus-visible{
+  border-color:#8a5148!important;
+  background:#211717!important;
+  color:#f1f1f2!important;
 }
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><h1>ANIMALVERSE STUDIO</h1><p>CINEMATIC ANIMAL STORIES</p></div><div class="head-actions"><span class="lock-status-chip" title="Permanent master locks are active"><span class="lock-status-dot">●</span><span class="lock-status-text">MASTER LOCKED</span></span></div></header>

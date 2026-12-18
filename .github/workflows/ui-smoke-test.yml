@@ -13,29 +13,35 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install syntax diagnostic
+        run: npm install --no-save acorn
       - name: Check inline JavaScript syntax
         run: |
           python3 - <<'PY'
-          import re, subprocess, sys
+          import re
           s=open('index.html',encoding='utf-8').read()
           scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline script found'
           open('/tmp/app.js','w',encoding='utf-8').write('\n'.join(scripts))
-          result=subprocess.run(['node','--check','/tmp/app.js'],capture_output=True,text=True)
-          if result.returncode:
-              lines=result.stderr.splitlines()
-              for i,line in enumerate(lines):
-                  if line.lstrip().startswith('^'):
-                      pos=len(line)-len(line.lstrip())
-                      source=lines[i-1] if i else ''
-                      print('JavaScript syntax error near column',pos+1)
-                      print(source[max(0,pos-120):pos+120])
-                      print(''.join(' ' for _ in range(min(120,pos-max(0,pos-120))))+'^')
-                  elif 'SyntaxError:' in line or '/tmp/app.js:' in line:
-                      print(line[:500])
-              sys.exit(result.returncode)
-          print('JavaScript syntax: PASS')
           PY
+          node - <<'JS'
+          const fs=require('fs');
+          const acorn=require('acorn');
+          const source=fs.readFileSync('/tmp/app.js','utf8');
+          try {
+            acorn.parse(source,{ecmaVersion:'latest',sourceType:'script'});
+            console.log('JavaScript syntax: PASS');
+          } catch(e) {
+            const line=e.loc?.line||1, column=e.loc?.column||0;
+            const lines=source.split('\n');
+            const text=lines[line-1]||'';
+            console.error('JavaScript syntax error:',e.message);
+            console.error('Location: line '+line+', column '+(column+1));
+            console.error(text.slice(Math.max(0,column-140),column+140));
+            console.error(' '.repeat(Math.min(140,column-Math.max(0,column-140)))+'^');
+            process.exit(1);
+          }
+          JS
       - name: Install browser test tools
         run: |
           npm install --no-save playwright

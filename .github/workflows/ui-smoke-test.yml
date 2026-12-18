@@ -130,7 +130,7 @@ jobs:
                 e.breakdown==='LEGACY BREAKDOWN MUST SURVIVE' &&
                 e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE';
             },{timeout:5000});
-            await page.locator('#storyView details.workbox summary').click();
+            await page.locator('#storyView details.workbox summary').first().click();
             await page.locator('#videoTypeSelect').selectOption('Long');
             await page.locator('#ratioSelect').selectOption('16:9');
             await page.locator('#ratioSelect').dispatchEvent('change');
@@ -146,6 +146,37 @@ jobs:
             });
             await page.reload();
             await page.waitForFunction(()=>document.querySelector('#videoTypeSelect')?.value==='Short'&&document.querySelector('#ratioSelect')?.value==='16:9');
+            await page.waitForFunction(()=>{
+              const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
+              return e?.videoType==='Short'&&e?.ratio==='16:9';
+            });
+
+            // Auto-save must retain story and breakdown after a fresh page load.
+            await page.locator('#storyInput').evaluate(el=>{el.value='AUTOSAVE STORY PERSISTENCE';el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await page.locator('#breakdownInput').evaluate(el=>{el.value='SCENE 01 — COPY TEST\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION ID: LOC-001\\nDIALOGUE: কী খবর?';el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await page.waitForFunction(()=>{
+              const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
+              return e?.story==='AUTOSAVE STORY PERSISTENCE'&&e?.breakdown?.includes('COPY TEST');
+            });
+            await page.reload();
+            await page.waitForFunction(()=>document.querySelector('#storyInput')?.value==='AUTOSAVE STORY PERSISTENCE');
+            if(!(await page.locator('#breakdownInput').inputValue()).includes('COPY TEST')) throw new Error('Auto-save did not restore breakdown');
+
+            // Verify both copy actions actually populate clipboard text.
+            await page.locator('#copyStarter').click();
+            const starterClip=await page.evaluate(()=>navigator.clipboard.readText());
+            if(!starterClip.includes('AnimalVerse')) throw new Error('Copy Starter clipboard content missing');
+            await page.locator('#copyBreakdown').click();
+            const breakdownClip=await page.evaluate(()=>navigator.clipboard.readText());
+            if(!breakdownClip.includes('SCENE 01')) throw new Error('Copy Breakdown clipboard content missing');
+
+            // New Episode inherits the independent production selections.
+            await page.locator('#addEpisode').click();
+            await page.waitForFunction(()=>{
+              const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
+              const e=d.episodes?.find(x=>x.id===d.activeId);
+              return e?.videoType==='Short'&&e?.ratio==='16:9';
+            });
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
               return e?.videoType==='Short'&&e?.ratio==='16:9';

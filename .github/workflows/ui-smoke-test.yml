@@ -130,25 +130,21 @@ jobs:
                 e.breakdown==='LEGACY BREAKDOWN MUST SURVIVE' &&
                 e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE';
             },{timeout:5000});
+            // New Settings expose only Aspect Ratio and Duration; legacy videoType is ignored by the UI.
             await page.locator('#storyView details.workbox summary').first().click();
-            await page.locator('#videoTypeSelect').selectOption('Long');
+            if(await page.locator('#videoTypeSelect').count()!==0) throw new Error('Removed VIDEO TYPE control is still visible in the UI');
             await page.locator('#ratioSelect').selectOption('16:9');
-            await page.locator('#ratioSelect').dispatchEvent('change');
+            await page.locator('#durationSelect').selectOption('10');
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.videoType==='Long'&&e?.ratio==='16:9';
-            });
-            await page.locator('#videoTypeSelect').selectOption('Short');
-            await page.locator('#videoTypeSelect').dispatchEvent('change');
-            await page.waitForFunction(()=>{
-              const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.videoType==='Short'&&e?.ratio==='16:9';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='10';
             });
             await page.reload();
-            await page.waitForFunction(()=>document.querySelector('#videoTypeSelect')?.value==='Short'&&document.querySelector('#ratioSelect')?.value==='16:9');
+            await page.locator('#storyView details.workbox summary').first().click();
+            await page.waitForFunction(()=>document.querySelector('#ratioSelect')?.value==='16:9'&&document.querySelector('#durationSelect')?.value==='10');
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.videoType==='Short'&&e?.ratio==='16:9';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='10';
             });
 
             // Auto-save must retain story and breakdown after a fresh page load.
@@ -170,16 +166,16 @@ jobs:
             const breakdownClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!breakdownClip.includes('SCENE 01')) throw new Error('Copy Breakdown clipboard content missing');
 
-            // New Episode inherits the independent production selections.
+            // New Episode inherits the independent Aspect Ratio and Duration settings.
             await page.locator('#addEpisode').click();
             await page.waitForFunction(()=>{
               const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
               const e=d.episodes?.find(x=>x.id===d.activeId);
-              return e?.videoType==='Short'&&e?.ratio==='16:9';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='10';
             });
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.videoType==='Short'&&e?.ratio==='16:9';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='10';
             });
 
             await page.evaluate(()=>window.confirm=()=>true);

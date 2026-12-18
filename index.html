@@ -146,6 +146,50 @@ body{background:radial-gradient(ellipse at 50% -20%,#252525 0,transparent 55%),v
   }
 }
 
+
+/* Keep FULL STORY and SCENE BREAKDOWN side by side on mobile */
+@media(max-width:650px){
+  .paste-pair{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+    align-items:stretch;
+  }
+  .paste-pair>.paste-column{
+    min-width:0;
+    width:100%;
+  }
+  .paste-pair .paste-card-head{
+    align-items:center;
+    flex-wrap:wrap;
+    gap:5px;
+  }
+  .paste-pair .paste-card-title{
+    font-size:9px;
+    line-height:1.25;
+  }
+  .paste-pair .paste-actions{
+    gap:4px;
+    flex-wrap:wrap;
+  }
+  .paste-pair .paste-btn,.paste-pair .clear-btn{
+    padding:6px 7px;
+    font-size:8px;
+    min-height:30px;
+  }
+  .paste-pair .pastebox{
+    min-width:0;
+    padding:6px;
+  }
+  .paste-pair .pastebox textarea{
+    width:100%;
+    min-width:0;
+    min-height:145px;
+    font-size:10px;
+    padding:8px;
+  }
+}
+
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><h1>ANIMALVERSE STUDIO</h1><p>REALISTIC ANIMAL STORY · CINEMATIC VIDEO PRODUCTION</p></div><div class="head-actions"><span class="lock-status-chip" title="Permanent master locks are active"><span class="lock-status-dot">●</span><span class="lock-status-text">MASTER LOCKED</span></span></div></header>
 <section class="panel main-panel">

@@ -292,6 +292,42 @@ body{background:radial-gradient(ellipse at 50% -20%,#252525 0,transparent 55%),v
   background:#211717!important;
   color:#f1f1f2!important;
 }
+
+/* DESKTOP EPISODE NAV — four controls with identical width */
+@media(min-width:651px){
+  .episodebar{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-items:stretch!important;
+  }
+  .episodebar>#episodeSelect,
+  .episodebar>#addEpisode,
+  .episodebar>.tabs>.btn{
+    width:100%!important;
+    min-width:0!important;
+    min-height:42px!important;
+    height:42px!important;
+    box-sizing:border-box!important;
+  }
+  .episodebar>#episodeSelect{
+    padding:8px 10px!important;
+  }
+  .episodebar>#addEpisode{
+    padding:8px 10px!important;
+    white-space:nowrap!important;
+  }
+  .episodebar>.tabs{
+    display:contents!important;
+    width:auto!important;
+    margin:0!important;
+  }
+  .episodebar>.tabs>.btn{
+    flex:none!important;
+    padding:8px 10px!important;
+    white-space:nowrap!important;
+  }
+}
+
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><h1>ANIMALVERSE STUDIO</h1><p>CINEMATIC ANIMAL STORIES</p></div><div class="head-actions"><span class="lock-status-chip" title="Permanent master locks are active"><span class="lock-status-dot">●</span><span class="lock-status-text">MASTER LOCKED</span></span></div></header>
 <section class="panel main-panel">

@@ -328,6 +328,11 @@ body{background:radial-gradient(ellipse at 50% -20%,#252525 0,transparent 55%),v
   }
 }
 
+
+/* Kiwi Browser compatibility: keep the studio title readable without text clipping */
+.brand h1{background:none!important;background-image:none!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;-webkit-text-fill-color:#e8dfc9!important;color:#e8dfc9!important}
+/* Notification hosts stay invisible while empty; notify() reveals the active message */
+.toast:empty{display:none!important}
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand"><h1>ANIMALVERSE STUDIO</h1><p>CINEMATIC ANIMAL STORIES</p></div><div class="head-actions"><span class="lock-status-chip" title="Permanent master locks are active"><span class="lock-status-dot">●</span><span class="lock-status-text">MASTER LOCKED</span></span></div></header>
 <section class="panel main-panel">

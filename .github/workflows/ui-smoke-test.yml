@@ -120,7 +120,7 @@ jobs:
             await page.waitForFunction(()=>{
               const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
               const e=d.episodes?.[0];
-              return e?.characters?.some(x=>x.id==='CHAR-001'&&x.name==='ROKO BHAI') &&
+              return e?.characters?.some(x=>x.id==='CHAR-001'&&x.name==='SHERU BHAI') &&
                 e?.characters?.some(x=>x.id==='CUSTOM-CHAR-01') &&
                 e?.voices?.some(x=>x.id==='VOICE-001'&&x.name!=='OLD VOICE') &&
                 e?.voices?.some(x=>x.id==='CUSTOM-VOICE-01') &&

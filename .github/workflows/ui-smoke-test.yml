@@ -130,6 +130,7 @@ jobs:
                 e.breakdown==='LEGACY BREAKDOWN MUST SURVIVE' &&
                 e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE';
             },{timeout:5000});
+            await page.locator('#storyView details.workbox summary').click();
             await page.locator('#videoTypeSelect').selectOption('Long');
             await page.locator('#ratioSelect').selectOption('16:9');
             await page.locator('#ratioSelect').dispatchEvent('change');

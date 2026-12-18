@@ -50,7 +50,7 @@ jobs:
         run: |
           python3 -m http.server 4173 >/tmp/animalverse-http.log 2>&1 &
           cat > /tmp/smoke.cjs <<'JS'
-          const { chromium } = require('playwright');
+          const { chromium } = require(require('path').join(process.cwd(),'node_modules','playwright'));
           (async()=>{
             const browser=await chromium.launch({headless:true});
             const page=await browser.newPage({acceptDownloads:true});

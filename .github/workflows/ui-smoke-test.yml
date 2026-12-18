@@ -18,9 +18,9 @@ jobs:
           python3 - <<'PY'
           import re, subprocess, sys
           s=open('index.html',encoding='utf-8').read()
-          scripts=re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>',s,re.I)
+          scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline script found'
-          open('/tmp/app.js','w',encoding='utf-8').write('\\n'.join(scripts))
+          open('/tmp/app.js','w',encoding='utf-8').write('\n'.join(scripts))
           result=subprocess.run(['node','--check','/tmp/app.js'],capture_output=True,text=True)
           if result.returncode:
               lines=result.stderr.splitlines()

@@ -92,6 +92,64 @@ jobs:
             await page.locator('#restoreBackup').click();
             if(await page.locator('#backupFile').count()===0) throw new Error('Restore file input missing');
 
+            // Import a representative legacy backup and verify real migration, not just the file picker.
+            const legacyBackup={
+              episodes:[{
+                id:'legacy-episode-1',number:4,title:'Legacy Test Episode',story:'LEGACY STORY MUST SURVIVE',
+                breakdown:'LEGACY BREAKDOWN MUST SURVIVE',ratio:'16:9',videoType:'Long',sceneDuration:'15',
+                characters:[
+                  {id:'CHAR-001',name:'OLD ROKO NAME',description:'OUTDATED CHARACTER LOCK'},
+                  {id:'CUSTOM-CHAR-01',name:'User Custom Character',description:'Keep this custom entry'}
+                ],
+                voices:[
+                  {id:'VOICE-001',name:'OLD VOICE',description:'OUTDATED VOICE LOCK'},
+                  {id:'CUSTOM-VOICE-01',name:'User Custom Voice',description:'Keep this custom voice'}
+                ],
+                locations:[
+                  {id:'LOC-001',name:'OLD LOCATION',description:'OUTDATED LOCATION LOCK'},
+                  {id:'CUSTOM-LOC-01',name:'User Custom Location',description:'Keep this custom location'}
+                ],
+                scenes:[{title:'Legacy Scene',duration:'12',dialogue:'LEGACY DIALOGUE MUST SURVIVE',prompt:'Legacy prompt'}]
+              }],
+              activeId:'legacy-episode-1',locks:{},masterRules:'old rules'
+            };
+            await page.locator('#backupFile').setInputFiles({
+              name:'legacy-animalverse-backup.json',mimeType:'application/json',
+              buffer:Buffer.from(JSON.stringify(legacyBackup))
+            });
+            await page.waitForFunction(()=>{
+              const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
+              const e=d.episodes?.[0];
+              return e?.characters?.some(x=>x.id==='CHAR-001'&&x.name==='ROKO BHAI') &&
+                e?.characters?.some(x=>x.id==='CUSTOM-CHAR-01') &&
+                e?.voices?.some(x=>x.id==='VOICE-001'&&x.name!=='OLD VOICE') &&
+                e?.voices?.some(x=>x.id==='CUSTOM-VOICE-01') &&
+                e?.locations?.some(x=>x.id==='LOC-001'&&x.name!=='OLD LOCATION') &&
+                e?.locations?.some(x=>x.id==='CUSTOM-LOC-01') &&
+                e.story==='LEGACY STORY MUST SURVIVE' &&
+                e.breakdown==='LEGACY BREAKDOWN MUST SURVIVE' &&
+                e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE';
+            },{timeout:5000});
+            await page.locator('#videoTypeSelect').selectOption('Long');
+            await page.locator('#ratioSelect').selectOption('16:9');
+            await page.locator('#ratioSelect').dispatchEvent('change');
+            await page.waitForFunction(()=>{
+              const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
+              return e?.videoType==='Long'&&e?.ratio==='16:9';
+            });
+            await page.locator('#videoTypeSelect').selectOption('Short');
+            await page.locator('#videoTypeSelect').dispatchEvent('change');
+            await page.waitForFunction(()=>{
+              const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
+              return e?.videoType==='Short'&&e?.ratio==='16:9';
+            });
+            await page.reload();
+            await page.waitForFunction(()=>document.querySelector('#videoTypeSelect')?.value==='Short'&&document.querySelector('#ratioSelect')?.value==='16:9');
+            await page.waitForFunction(()=>{
+              const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
+              return e?.videoType==='Short'&&e?.ratio==='16:9';
+            });
+
             await page.evaluate(()=>window.confirm=()=>true);
             const popupPromise=page.waitForEvent('popup');
             await page.locator('#masterLogTrigger').click();

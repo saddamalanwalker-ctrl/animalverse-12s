@@ -92,6 +92,15 @@ jobs:
             if(!sceneCommandClip.includes('may remain visible')||!sceneCommandClip.includes('not depict it as missing')) throw new Error('Prop-state semantics were changed incorrectly');
             if(sceneCommandClip.includes('SARA BHABI addresses')||sceneCommandClip.includes('natural Bangladesh Bengali')) throw new Error('Unrelated family or language rule leaked into a generic story');
 
+            // Explicit Episode-mode COPY VIDEO PROMPT test: paste a valid prompt, then copy it back.
+            const episodeVideoPrompt='EPISODE MODE VIDEO PROMPT TEST — cinematic photorealistic rabbit in the library, stable identity, natural movement, no text or watermark.';
+            await page.evaluate(t=>navigator.clipboard.writeText(t),episodeVideoPrompt);
+            await page.locator('#pasteVideo').click();
+            await page.waitForFunction(t=>document.querySelector('#videoPrompt')?.value===t,episodeVideoPrompt);
+            await page.locator('#copyVideo').click();
+            const episodeVideoClip=await page.evaluate(()=>navigator.clipboard.readText());
+            if(episodeVideoClip!==episodeVideoPrompt) throw new Error('Episode COPY VIDEO PROMPT did not copy the pasted prompt exactly');
+
             await page.locator('#scenesTab').click();
             if(!(await page.locator('#scenesView').evaluate(e=>e.classList.contains('active')))) throw new Error('SCENES tab failed');
             await page.locator('#storyTab').click();
@@ -113,6 +122,31 @@ jobs:
             await page.locator('#copyStarter').click();
             const viralStarter=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('GENERATE EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
+
+            // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,
+            // scene build, scene command and final video-prompt clipboard.
+            await page.evaluate(()=>navigator.clipboard.writeText('A standalone short: a rabbit finds a silver key in a quiet library and returns it to its owner.'));
+            await page.locator('#pasteStory').click();
+            await page.waitForFunction(()=>document.querySelector('#storyInput').value.includes('standalone short'));
+            await page.locator('#copyBreakdown').click();
+            const viralBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
+            if(!viralBreakdownCommandClip.includes('VIRAL SHORT SCENE BREAKDOWN COMMAND')||!viralBreakdownCommandClip.includes('NO EPISODE CONTINUITY')||viralBreakdownCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY BREAKDOWN did not generate standalone instructions');
+            const viralBreakdown='SCENE 01 — Find the key\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION ID: LOC-001\\nDURATION: 12 seconds\\nCHARACTER LOG: Rabbit, same approved identity.\\nACTION: The rabbit finds a silver key on the oak desk.\\nPROPS: Silver key; oak desk.\\nEXPRESSIONS: Curious and relieved.\\nDIALOGUE: I found it!\\nCAMERA: Medium shot.\\nCONTINUITY: Keep the key visible.';
+            await page.evaluate(t=>navigator.clipboard.writeText(t),viralBreakdown);
+            await page.locator('#pasteBreakdown').click();
+            await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
+            await page.locator('#buildScenes').click();
+            if(await page.locator('#sceneList .scene-item').count()!==1) throw new Error('Viral BUILD SCENES failed');
+            await page.locator('#copyVideoCommand').click();
+            const viralSceneCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
+            if(!viralSceneCommandClip.includes('VIRAL SHORT')||!viralSceneCommandClip.includes('SCENE 01')||viralSceneCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY COMMAND did not produce a standalone viral scene command');
+            const viralVideoPrompt='VIRAL SHORT VIDEO PROMPT TEST — cinematic photorealistic rabbit returns the silver key, no text or watermark.';
+            await page.evaluate(t=>navigator.clipboard.writeText(t),viralVideoPrompt);
+            await page.locator('#pasteVideo').click();
+            await page.waitForFunction(t=>document.querySelector('#videoPrompt')?.value===t,viralVideoPrompt);
+            await page.locator('#copyVideo').click();
+            const viralVideoClip=await page.evaluate(()=>navigator.clipboard.readText());
+            if(viralVideoClip!==viralVideoPrompt) throw new Error('Viral COPY VIDEO PROMPT did not copy the pasted prompt exactly');
             await page.locator('#episodeSelect').selectOption('mode:episode');
             if(await page.locator('#episodeSelect optgroup[label="EPISODES"] option').count()!==2) throw new Error('Switching back to Episode Mode did not preserve episode records');
             await page.locator('#restoreBackup').click();

@@ -22,7 +22,13 @@ jobs:
           s=open('index.html',encoding='utf-8').read()
           for required in ['CHATGPT-MANAGED CHARACTER LIBRARY','obtain explicit user approval','browser-local episode copies must not override canonical fields','READ ONLY · VIEW ONLY']:
             assert required in s, f'Missing Character Manager governance rule: {required}'
-          print('Character Manager governance: PASS — read-only UI, ChatGPT approval and canonical library policy verified')
+          approval_rules=['VIEW-ONLY','obtain explicit user approval','Never alter a permanent ID','require explicit confirmation','single authority']
+          for rule in approval_rules:
+            assert rule in s, f'Missing change-approval safeguard: {rule}'
+          for rule in ['No on-screen text, captions, subtitles, logos or watermarks','CINEMATIC PHOTOREALISTIC ANTHROPOMORPHIC ANIMALS','no vocals, singing or lyrics']:
+            assert rule in s, f'Missing production quality guardrail: {rule}'
+          print('Character Manager governance: PASS — read-only UI, approval safeguards and canonical library policy verified')
+          print('AI prompt guardrails: PASS — photorealistic animal style, no text/watermarks and instrumental-only audio policy verified')
           scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline script found'
           open('/tmp/app.js','w',encoding='utf-8').write('\n'.join(scripts))
@@ -69,6 +75,19 @@ jobs:
             if(await page.locator('body').evaluate(e=>e.classList.contains('mode-unselected'))) throw new Error('Episode Mode did not unlock the workspace');
             await page.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.length===1);
             if(errors.length) throw new Error('Startup JS error: '+errors.join(' | '));
+            const masterIntegrity=await page.evaluate(()=>{
+              const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
+              const e=d.episodes?.[0]||{};
+              const chars=e.characters||[],voices=e.voices||[],locations=e.locations||[];
+              const unique=a=>new Set(a.map(x=>x.id)).size===a.length;
+              return {charIds:chars.map(x=>x.id),voiceIds:voices.map(x=>x.id),locationIds:locations.map(x=>x.id),
+                unique:unique(chars)&&unique(voices)&&unique(locations),
+                broken:chars.filter(c=>c.voiceId&&!voices.some(v=>v.id===c.voiceId)).map(c=>c.id+' -> '+c.voiceId)};
+            });
+            if(!masterIntegrity.unique) throw new Error('Canonical Character/Voice/Location IDs are not unique');
+            if(masterIntegrity.broken.length) throw new Error('Broken Character-to-Voice references: '+masterIntegrity.broken.join(', '));
+            for(const id of ['CHAR-001','CHAR-002','CHAR-003','CHAR-004','CHAR-005','CHAR-006','CHAR-007','CHAR-008','CHAR-009']) if(!masterIntegrity.charIds.includes(id)) throw new Error('Missing permanent Character reference '+id);
+            console.log('PASS: CHARACTER REFERENCE INTEGRITY — permanent core IDs are unique and all assigned Voice IDs resolve');
 
             // The app intentionally uses read-only textareas populated by its PASTE buttons.
             await page.locator('#storyBox summary').click();
@@ -104,6 +123,8 @@ jobs:
             for(const required of ['DAILY TREND RESEARCH','STAGE 1 STORY CREATION SCOPE','STAGE 2 — SCENE BREAKDOWN ONLY','STAGE 3 — SCENE SPLITTING','STAGE 4 — ONE VIDEO PROMPT PER SCENE','STAGE 5 — EPISODE HANDOFF','SERIES MEMORY AND EPISODE HANDOFF','QUALITY GATE','No image generation']) if(!episodeStarterClip.includes(required)) throw new Error('Episode COPY STARTER missing required instruction: '+required);
             if(episodeStarterClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY STARTER still contains rigid scene-count/runtime conflict');
             if(!episodeStarterClip.includes('Story fidelity overrides runtime preferences')) throw new Error('Episode COPY STARTER missing adaptive story-first runtime rule');
+            for(const required of ['No on-screen text, captions, subtitles, logos or watermarks','CINEMATIC PHOTOREALISTIC ANTHROPOMORPHIC ANIMALS','no vocals, no singing, no lyrics']) if(!episodeStarterClip.includes(required)) throw new Error('Episode production prompt missing quality guardrail: '+required);
+            console.log('PASS: PROMPT QUALITY GUARDRAILS — generated Episode starter contains photorealistic style, no-text/watermark and no-vocals rules');
             console.log('PASS: EPISODE COPY STARTER — stage workflow, research, canon and adaptive timing instructions verified');
             await page.locator('#copyBreakdown').click();
             const episodeBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());

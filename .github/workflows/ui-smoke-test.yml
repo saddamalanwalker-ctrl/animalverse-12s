@@ -192,6 +192,8 @@ jobs:
                 e.breakdown==='LEGACY BREAKDOWN MUST SURVIVE' &&
                 e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE';
             },{timeout:5000});
+            await page.locator('#storyTab').click();
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             // New Settings expose only Aspect Ratio and Duration; legacy videoType is ignored by the UI.
             await page.locator('#storyView details.workbox summary').first().click();
             if(await page.locator('#videoTypeSelect').count()!==0) throw new Error('Removed VIDEO TYPE control is still visible in the UI');
@@ -202,6 +204,8 @@ jobs:
               return e?.ratio==='16:9'&&String(e?.sceneDuration)==='10';
             });
             await page.reload();
+            await page.locator('#storyTab').click();
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#storyView details.workbox summary').first().click();
             await page.waitForFunction(()=>document.querySelector('#ratioSelect')?.value==='16:9'&&document.querySelector('#durationSelect')?.value==='10');
             await page.waitForFunction(()=>{

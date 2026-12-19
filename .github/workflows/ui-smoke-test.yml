@@ -133,6 +133,7 @@ jobs:
             await page.locator('#breakdownBox').evaluate(e=>{e.open=false});
             await page.locator('#breakdownBox summary').click();
             await page.waitForFunction(()=>!document.querySelector('#pasteBreakdown')?.hidden);
+            await page.locator('#storyView details.workbox').first().evaluate(e=>{e.open=true});
             await page.evaluate(t=>navigator.clipboard.writeText(t),lockedBreakdown);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput')?.value.includes('CHARACTER IDS: CHAR-001'));

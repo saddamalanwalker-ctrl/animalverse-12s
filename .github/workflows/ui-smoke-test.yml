@@ -129,7 +129,10 @@ jobs:
             // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
             const lockedBreakdown='SCENE 01 — Sheru greets the village\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION ID: LOC-001\\nDURATION: 12 seconds\\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\\nACTION: SHERU BHAI walks along the village path and greets the camera.\\nDIALOGUE: SHERU BHAI: সবাই কেমন আছো?\\nCAMERA: Medium tracking shot, eye-level.\\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
             await page.locator('#storyTab').click();
-            await page.locator('#breakdownBox').evaluate(e=>{e.open=true});
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
+            await page.locator('#breakdownBox').evaluate(e=>{e.open=false});
+            await page.locator('#breakdownBox summary').click();
+            await page.waitForFunction(()=>!document.querySelector('#pasteBreakdown')?.hidden);
             await page.evaluate(t=>navigator.clipboard.writeText(t),lockedBreakdown);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput')?.value.includes('CHARACTER IDS: CHAR-001'));

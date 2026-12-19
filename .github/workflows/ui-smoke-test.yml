@@ -126,23 +126,16 @@ jobs:
             if(sceneCommandClip.includes('SARA BHABI addresses')||sceneCommandClip.includes('natural Bangladesh Bengali')) throw new Error('Unrelated family or language rule leaked into a generic story');
             console.log('PASS: EPISODE COPY COMMAND — generated scene command includes parsed story breakdown fields');
 
-            // Exercise actual permanent Character / Voice / Location lock resolution inside a generated scene command.
-            await page.evaluate(()=>{
-              const key='animalverseStudio_premium_v2';
-              const d=JSON.parse(localStorage.getItem(key)||'{}');
-              const e=d.episodes?.find(x=>x.id===d.activeId)||d.episodes?.[0];
-              if(!e?.scenes?.[0]) throw new Error('Lock fixture has no built Episode scene');
-              e.ratio='9:16';
-              e.scenes[0]={...e.scenes[0],duration:'12',characterIds:['CHAR-001'],locationIds:['LOC-001'],
-                action:'SHERU BHAI walks along the village path and greets the camera.',
-                dialogue:'SHERU BHAI: সবাই কেমন আছো?',
-                camera:'Medium tracking shot, eye-level.',
-                continuity:'Keep SHERU BHAI identity, permanent outfit and village geography unchanged.',
-                characterLog:'CHAR-001 SHERU BHAI; use the approved permanent identity and linked voice.'};
-              localStorage.setItem(key,JSON.stringify(d));
-            });
-            await page.reload();
-            await page.locator('#scenesTab').click();
+            // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
+            const lockedBreakdown='SCENE 01 — Sheru greets the village\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION ID: LOC-001\\nDURATION: 12 seconds\\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\\nACTION: SHERU BHAI walks along the village path and greets the camera.\\nDIALOGUE: SHERU BHAI: সবাই কেমন আছো?\\nCAMERA: Medium tracking shot, eye-level.\\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
+            await page.locator('#storyTab').click();
+            await page.evaluate(t=>navigator.clipboard.writeText(t),lockedBreakdown);
+            await page.locator('#pasteBreakdown').click();
+            await page.waitForFunction(()=>document.querySelector('#breakdownInput')?.value.includes('CHARACTER IDS: CHAR-001'));
+            await page.locator('#ratioSelect').selectOption('9:16');
+            await page.locator('#durationSelect').selectOption('12');
+            await page.locator('#buildScenes').click();
+            await page.locator('#openStudio').click();
             await page.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: READY'));
             await page.locator('#copyVideoCommand').click();
             const lockedSceneCommand=await page.evaluate(()=>navigator.clipboard.readText());

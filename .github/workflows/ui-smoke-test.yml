@@ -135,7 +135,7 @@ jobs:
             await page.locator('#ratioSelect').selectOption('9:16');
             await page.locator('#durationSelect').selectOption('12');
             await page.locator('#buildScenes').click();
-            await page.locator('#openStudio').click();
+            // BUILD SCENES opens the Scene Studio automatically; do not click the Story-only shortcut.
             await page.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: READY'));
             await page.locator('#copyVideoCommand').click();
             const lockedSceneCommand=await page.evaluate(()=>navigator.clipboard.readText());

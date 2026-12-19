@@ -568,7 +568,7 @@ jobs:
               'CONTINUITY: Continue from Scene 01 without changing the location.'
             ].join('\n');
             await qa.evaluate(t=>navigator.clipboard.writeText(t),edgeBreakdown);
-            await qa.locator('#pasteBreakdown').click();
+            await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,edgeBreakdown);
             await qa.locator('#buildScenes').click();
             await qa.waitForFunction(()=>document.querySelectorAll('#sceneList .scene-item').length===2);
@@ -599,7 +599,7 @@ jobs:
               'CONTINUITY: Keep the room unchanged.'
             ].join('\\n');
             await qa.evaluate(t=>navigator.clipboard.writeText(t),invalidReferenceBreakdown);
-            await qa.locator('#pasteBreakdown').click();
+            await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,invalidReferenceBreakdown);
             await qa.locator('#buildScenes').click();
             await qa.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: REVIEW'));

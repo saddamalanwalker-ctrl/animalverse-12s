@@ -631,7 +631,7 @@ for(let raw of lines){
  }
  if((m=line.match(/^DURATION\s*:\s*(.*)$/i))){let d=m[1].match(/(\d+(?:\.\d+)?)\s*(?:seconds?|secs?|s)\b/i)||m[1].match(/\d+(?:\.\d+)?/);if(d)cur.duration=d[1]||d[0];section='';continue}
  if((m=line.match(/^CHARACTER LOG\s*:\s*(.*)$/i))){cur.characterLog=m[1].trim();section='characterLog';continue}
- if((m=line.match(/^ACTION\s*:\s*(.*)$/i))){cur.action=m[1].trim();section='action';continue}
+ if((m=line.match(/^(?:SCENE\s+)?ACTION\s*:\s*(.*)$/i))){cur.action=m[1].trim();section='action';continue}
  if((m=line.match(/^(?:DIALOGUE(?:\s*\/\s*SPEAKER)?|SPEAKER)\s*:\s*(.*)$/i))){cur.dialogue=m[1].trim();section='dialogue';continue}
  if((m=line.match(/^CAMERA\s*:\s*(.*)$/i))){cur.camera=m[1].trim();section='camera';continue}
  if((m=line.match(/^(?:CONTINUITY|ENDING FRAME)\s*:\s*(.*)$/i))){cur.continuity=m[1].trim();section='continuity';continue}

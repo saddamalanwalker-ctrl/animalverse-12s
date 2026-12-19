@@ -511,6 +511,64 @@ jobs:
             if(mobileErrors.length) throw new Error('Mobile viewport JavaScript errors: '+mobileErrors.join(' | '));
             console.log('PASS: MOBILE RESPONSIVE LAYOUT — 390px Episode and Viral modes show primary controls without horizontal overflow');
             await mobile.close();
+
+            // Additional critical edge cases: multi-scene parsing, duration bounds, exact prompt payload, prompt-size guard and invalid-backup safety.
+            const qa=await context.newPage();
+            qa.on('pageerror',e=>errors.push('QA: '+e.message));
+            await qa.goto('http://127.0.0.1:4173/index.html');
+            await qa.locator('#episodeSelect').selectOption('mode:episode');
+            await qa.locator('#breakdownBox summary').click();
+            const edgeBreakdown=[
+              'SCENE 01 — Permanent Lock Edge Test',
+              'CHARACTER IDS: CHAR-001',
+              'VOICE IDS: VOICE-001',
+              'LOCATION ID: LOC-001',
+              'DURATION: 99 seconds',
+              'ACTION: SHERU BHAI walks along the approved village path and greets the camera.',
+              'PROPS: A silver key remains visible on the oak desk and is not missing.',
+              'EXPRESSIONS: SHERU BHAI looks calm and confident.',
+              'DIALOGUE: SHERU BHAI: সবাই ভালো আছো?',
+              'CAMERA: Medium eye-level tracking shot.',
+              'CONTINUITY: Keep the same identity, outfit, key state and screen direction.',
+              'SCENE 02 — Minimum Duration Edge Test',
+              'CHARACTER IDS: CHAR-001',
+              'LOCATION ID: LOC-001',
+              'DURATION: 1 second',
+              'ACTION: SHERU BHAI pauses beside the same village path.',
+              'DIALOGUE: No dialogue.',
+              'CAMERA: Static medium shot.',
+              'CONTINUITY: Continue from Scene 01 without changing the location.'
+            ].join('\\n');
+            await qa.evaluate(t=>navigator.clipboard.writeText(t),edgeBreakdown);
+            await qa.locator('#pasteBreakdown').click();
+            await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,edgeBreakdown);
+            await qa.locator('#buildScenes').click();
+            await qa.waitForFunction(()=>document.querySelectorAll('#sceneList .scene-item').length===2);
+            const edgeScenes=await qa.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0]?.scenes||[]);
+            if(edgeScenes.length!==2) throw new Error('Multi-scene parser did not preserve both numbered scenes');
+            if(edgeScenes[0].duration!=='15') throw new Error('Duration upper bound failed; expected 15 seconds, got '+edgeScenes[0].duration);
+            if(edgeScenes[1].duration!=='1') throw new Error('Duration lower bound failed; expected 1 second, got '+edgeScenes[1].duration);
+            if(!edgeScenes[0].props.includes('silver key')||!edgeScenes[0].expressions.includes('calm and confident')) throw new Error('Multi-line props or expressions were lost by the parser');
+            await qa.locator('#copyVideoCommand').click();
+            const edgeCommand=await qa.evaluate(()=>navigator.clipboard.readText());
+            for(const required of ['CHAR-001 | SHERU BHAI','VOICE-001','LOC-001','silver key','calm and confident','SHERU BHAI: সবাই ভালো আছো?','15 seconds']) if(!edgeCommand.includes(required)) throw new Error('Critical scene command field missing: '+required);
+            console.log('PASS: CRITICAL SCENE PARSING — two scenes, ID locks, dialogue, props and expressions preserved; duration capped at 15s');
+
+            // The app must block copying any manually pasted video prompt over 5,000 characters.
+            await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await qa.locator('#copyVideo').click();
+            if(!(await qa.locator('#toast').innerText()).includes('COPY BLOCKED')) throw new Error('Prompt over 5,000 characters was not blocked');
+            console.log('PASS: VIDEO PROMPT SIZE GUARD — copying a 5,001-character prompt is blocked');
+
+            // A malformed backup must fail closed and leave the existing workspace unchanged.
+            const beforeInvalidBackup=await qa.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            await qa.locator('#backupFile').setInputFiles({name:'invalid-workspace.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({episodes:'not-an-array',viralShorts:[]}))});
+            await qa.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('invalid workspace structure'));
+            const afterInvalidBackup=await qa.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            if(beforeInvalidBackup!==afterInvalidBackup) throw new Error('Malformed backup modified the existing workspace');
+            if(errors.length) throw new Error('Browser JavaScript errors during critical edge tests: '+errors.join(' | '));
+            console.log('PASS: INVALID BACKUP SAFETY — malformed JSON workspace rejected without changing saved data');
+            await qa.close();
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

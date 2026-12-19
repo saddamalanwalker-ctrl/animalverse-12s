@@ -91,6 +91,15 @@ jobs:
             if(!sceneCommandClip.includes('PROPS, OBJECTS AND STATE')||!sceneCommandClip.includes('EXPRESSIONS AND EMOTIONAL PERFORMANCE')) throw new Error('Scene command omitted parsed prop or expression fields');
             if(!sceneCommandClip.includes('may remain visible')||!sceneCommandClip.includes('not depict it as missing')) throw new Error('Prop-state semantics were changed incorrectly');
             if(sceneCommandClip.includes('SARA BHABI addresses')||sceneCommandClip.includes('natural Bangladesh Bengali')) throw new Error('Unrelated family or language rule leaked into a generic story');
+            console.log('PASS: EPISODE COPY COMMAND — generated scene command includes parsed story breakdown fields');
+            await page.locator('#copyStarter').click();
+            const episodeStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
+            if(!episodeStarterClip.trim()||!episodeStarterClip.toUpperCase().includes('EPISODE')) throw new Error('Episode COPY STARTER did not generate an episode starter command');
+            console.log('PASS: EPISODE COPY STARTER — non-empty episode-specific starter command copied');
+            await page.locator('#copyBreakdown').click();
+            const episodeBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
+            if(!episodeBreakdownCommandClip.trim()||!episodeBreakdownCommandClip.toUpperCase().includes('BREAKDOWN')) throw new Error('Episode COPY BREAKDOWN did not generate a breakdown command');
+            console.log('PASS: EPISODE COPY BREAKDOWN — breakdown instruction copied');
 
             // Explicit Episode-mode COPY VIDEO PROMPT test: paste a valid prompt, then copy it back.
             const episodeVideoPrompt='EPISODE MODE VIDEO PROMPT TEST — cinematic photorealistic rabbit in the library, stable identity, natural movement, no text or watermark.';
@@ -147,6 +156,10 @@ jobs:
             await page.locator('#copyVideo').click();
             const viralVideoClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(viralVideoClip!==viralVideoPrompt) throw new Error('Viral COPY VIDEO PROMPT did not copy the pasted prompt exactly');
+            console.log('PASS: VIRAL COPY STARTER — standalone starter command copied');
+            console.log('PASS: VIRAL COPY BREAKDOWN — standalone breakdown command copied');
+            console.log('PASS: VIRAL COPY COMMAND — standalone scene command copied');
+            console.log('PASS: VIRAL COPY VIDEO PROMPT — exact video prompt copied');
             await page.locator('#episodeSelect').selectOption('mode:episode');
             if(await page.locator('#episodeSelect optgroup[label="EPISODES"] option').count()!==2) throw new Error('Switching back to Episode Mode did not preserve episode records');
             await page.locator('#storyTab').click();

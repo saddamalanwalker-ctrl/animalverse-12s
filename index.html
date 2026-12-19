@@ -429,7 +429,6 @@ prev,
 'Maintain one canonical Series Bible and Episode Handoff. Track timeline and elapsed time; character ages and development; relationships and trust; locations and geography; injuries, possessions and props; secrets, promises and unresolved threads; foreshadowing and payoffs; consequences; and every scene ending state.',
 'For later episodes, use the latest available Series Memory and Episode Handoff. Continue from the latest established event; never reset or contradict canon. If the latest handoff is not available in this chat, ask the user to provide it before creating the next episode. Never pretend to remember unavailable details. Continue in the same ChatGPT conversation whenever possible. A new chat requires the latest handoff to be supplied.',
 '',
-'MASTER UNIVERSE RULES — SINGLE SOURCE OF TRUTH',
 lockText(),
 'These permanent rules are authoritative. Do not create competing or duplicate master-rule sections. The approved Character Library, Voice Library and Location Library below are the single source of truth for individual profiles. Scene prompts should repeat only relevant concise details from these libraries.',
 '',
@@ -481,8 +480,8 @@ locations,
 '6. ChatGPT returns ONLY that scene’s English video prompt as plain unformatted text, without a code block. Copy it into your video-generation service.',
 '7. Continue later episodes from the latest handoff. If a new chat does not contain it, provide the latest Episode Handoff before continuing.',
 '',
-'START INSTRUCTION',
-'Ask exactly: “আজকের AnimalVerse Episode-এর জন্য কোন ট্রেন্ড, ঘটনা বা গল্পের আইডিয়াটা ধরতে চাও?” Do not output anything else until the user answers.'
+'INITIAL RESPONSE PRIORITY',
+'Follow the FIRST RESPONSE — ASK ONE QUESTION ONLY instruction at the beginning of this command. It is the sole authority for the first reply; do not add any other first-reply content.'
 ].join('\n');
 }function breakdownCommand(){syncEpisode();let e=ep();if(!e.story.trim()){notify('Paste the approved full story first.');return ''}return [
 'ANIMALVERSE STUDIO — COMPLETE SCENE BREAKDOWN COMMAND',

@@ -543,7 +543,7 @@ e.story,
 '- Props, positions, eyelines, outfits and previous-to-next scene continuity are consistent.',
 '- Preserve the story’s actual ending. Do not invent a reveal or cliffhanger when the approved story has none; do not explain an unresolved mystery before the story does.',
 '- Return ONLY one fenced plain-text code block. Nothing may appear after its closing fence.'
-].join('\n\n')}function clarifyPropState(text){return String(text||'').replace(/\bThe\s+([A-Za-z][A-Za-z0-9'’ -]*?)\s+is\s+not\s+yet\s+shown\s+as\s+missing\b/gi,(_,prop)=>'Do not show the '+prop.trim()+' in this scene. Do not suggest that it is missing.')}function sceneCommand(s){
+].join('\n\n')}function clarifyPropState(text){return String(text||'').replace(/\bThe\s+([A-Za-z][A-Za-z0-9'’ -]*?)\s+is\s+not\s+yet\s+shown\s+as\s+missing\b[.!?]?/gi,(_,prop)=>'Do not show the '+prop.trim()+' in this scene. Do not suggest that it is missing.')}function sceneCommand(s){
 const e=ep(),r=resolveSceneLocks(s);
 const chars=r.characters.map(x=>[x.id+' | '+x.name+' | '+x.species,'IDENTITY: '+x.appearance,'PERMANENT OUTFIT: '+x.outfit,'PERMANENT VOICE ID: '+x.voiceId].join('\n')).join('\n\n');
 const speciesLock=r.characters.map(x=>x.name+' = '+x.species+' ('+x.id+')').join('; ');

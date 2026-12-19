@@ -64,7 +64,6 @@ jobs:
             if(await page.locator('#storyView').evaluate(e=>getComputedStyle(e).display!=='none')) throw new Error('Story options were not hidden before mode selection');
             await page.locator('#episodeSelect').selectOption('mode:episode');
             if(await page.locator('body').evaluate(e=>e.classList.contains('mode-unselected'))) throw new Error('Episode Mode did not unlock the workspace');
-            await page.locator('#addEpisode').click();
             await page.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.length===1);
             if(errors.length) throw new Error('Startup JS error: '+errors.join(' | '));
 
@@ -108,7 +107,6 @@ jobs:
             await page.waitForTimeout(100);
             const viralUiState=await page.evaluate(()=>({mode:JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').activeMode,bodyClass:document.body.className,buttonDisplay:getComputedStyle(document.querySelector('#addEpisode')).display,buttonRect:document.querySelector('#addEpisode').getBoundingClientRect().toJSON(),selectorValue:document.querySelector('#episodeSelect').value}));
             if(viralUiState.bodyClass.includes('mode-unselected')||viralUiState.buttonDisplay==='none') throw new Error('Viral mode did not reveal workspace controls: '+JSON.stringify(viralUiState));
-            await page.locator('#addEpisode').click();
             await page.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.length===1);
             const viralRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.[0]||{});
             if(viralRecord.storyLength!=='30–45 seconds'||viralRecord.seriesMemory!=='') throw new Error('Viral Short was not created as an independent 30–45 second record');

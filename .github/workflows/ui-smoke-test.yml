@@ -62,7 +62,7 @@ jobs:
             await page.waitForTimeout(500);
             if(!(await page.locator('body').evaluate(e=>e.classList.contains('mode-unselected')))) throw new Error('Workspace was visible before a mode was selected');
             if(await page.locator('#storyView').evaluate(e=>getComputedStyle(e).display!=='none')) throw new Error('Story options were not hidden before mode selection');
-            await page.locator('#modeSelect').selectOption('episode');
+            await page.locator('#episodeSelect').selectOption('mode:episode');
             if(await page.locator('body').evaluate(e=>e.classList.contains('mode-unselected'))) throw new Error('Episode Mode did not unlock the workspace');
             await page.locator('#addEpisode').click();
             await page.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.length===1);
@@ -104,7 +104,7 @@ jobs:
             const downloadPromise=page.waitForEvent('download');
             await page.locator('#downloadBackup').click();
             await downloadPromise;
-            await page.locator('#modeSelect').selectOption('viral');
+            await page.locator('#episodeSelect').selectOption('mode:viral');
             await page.locator('#addEpisode').click();
             await page.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.length===1);
             const viralRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.[0]||{});
@@ -112,8 +112,8 @@ jobs:
             await page.locator('#copyStarter').click();
             const viralStarter=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
-            await page.locator('#modeSelect').selectOption('episode');
-            if(await page.locator('#episodeSelect option').count()!==2) throw new Error('Switching back to Episode Mode did not preserve episode records');
+            await page.locator('#episodeSelect').selectOption('mode:episode');
+            if(await page.locator('#episodeSelect optgroup[label="EPISODES"] option').count()!==2) throw new Error('Switching back to Episode Mode did not preserve episode records');
             await page.locator('#restoreBackup').click();
             if(await page.locator('#backupFile').count()===0) throw new Error('Restore file input missing');
 
@@ -142,7 +142,7 @@ jobs:
               name:'legacy-animalverse-backup.json',mimeType:'application/json',
               buffer:Buffer.from(JSON.stringify(legacyBackup))
             });
-            await page.locator('#modeSelect').selectOption('episode');
+            await page.locator('#episodeSelect').selectOption('mode:episode');
             await page.waitForFunction(()=>{
               const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
               const e=d.episodes?.[0];

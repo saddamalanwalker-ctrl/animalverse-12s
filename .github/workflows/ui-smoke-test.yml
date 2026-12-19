@@ -85,7 +85,7 @@ jobs:
             await page.locator('#buildScenes').click();
             if(await page.locator('#sceneList .scene-item').count()!==1) throw new Error('BUILD button failed');
             const sceneData=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0]?.scenes?.[0]||{});
-            if(!sceneData.props?.includes('silver key')||!sceneData.props?.includes('oak desk')) throw new Error('Universal parser lost multi-line PROP state');
+            if(!sceneData.props?.includes('silver key')||!sceneData.props?.includes('oak desk')) throw new Error('Universal parser lost multi-line PROP state: '+JSON.stringify(sceneData));
             if(!sceneData.expressions?.includes('curious')) throw new Error('Universal parser lost EXPRESSIONS section');
             await page.locator('#copyVideoCommand').click();
             const sceneCommandClip=await page.evaluate(()=>navigator.clipboard.readText());

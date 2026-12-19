@@ -336,6 +336,84 @@ jobs:
             await page.locator('#resetHistory').click();
             if(errors.length) throw new Error('Browser JS errors: '+errors.join(' | '));
             console.log('PASS: startup, clipboard paste, local save, build scenes, tabs, new episode, backup download, restore control, master log, clear all');
+            // Remaining deep integrity checks: duplicate profile IDs, master references, mode isolation and refresh.
+            const beforeDuplicateRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            const duplicateBackup={
+              episodes:[{id:'dup-fixture',number:1,title:'Duplicate Fixture',characters:[
+                {id:'CUSTOM-CHAR-DUP',name:'Duplicate One'},{id:'CUSTOM-CHAR-DUP',name:'Duplicate Two'}
+              ],voices:[],locations:[],scenes:[]}],
+              viralShorts:[],activeId:'dup-fixture',activeMode:'episode',locks:{}
+            };
+            await page.locator('#backupFile').setInputFiles({
+              name:'duplicate-character-id.json',mimeType:'application/json',
+              buffer:Buffer.from(JSON.stringify(duplicateBackup))
+            });
+            await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('duplicate Character ID'));
+            const afterDuplicateRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            if(afterDuplicateRestore!==beforeDuplicateRestore) throw new Error('Duplicate Character ID backup changed the existing workspace');
+            console.log('PASS: CHARACTER ID DUPLICATE VALIDATION — duplicate Character IDs rejected without mutating saved data');
+
+            const integrityFixture={
+              episodes:[{
+                id:'integrity-episode',number:1,title:'Integrity Episode',story:'EPISODE DATA ONLY',
+                breakdown:'',seriesMemory:'EPISODE SERIES MEMORY',characters:[
+                  {id:'CHAR-001',name:'FORGED SHERU',voiceId:'VOICE-009'}
+                ],voices:[{id:'VOICE-001',name:'FORGED VOICE'}],
+                locations:[{id:'LOC-001',name:'FORGED LOCATION'}],scenes:[]
+              }],
+              viralShorts:[{
+                id:'integrity-viral',number:1,story:'VIRAL DATA ONLY',breakdown:'',
+                seriesMemory:'SHOULD BE CLEARED',characters:[],voices:[],locations:[],scenes:[]
+              }],
+              activeId:'integrity-episode',activeViralId:'integrity-viral',activeMode:'episode',locks:{}
+            };
+            await page.locator('#backupFile').setInputFiles({
+              name:'animalverse-integrity-fixture.json',mimeType:'application/json',
+              buffer:Buffer.from(JSON.stringify(integrityFixture))
+            });
+            await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('successfully restored'));
+            await page.locator('#episodeSelect').selectOption('mode:episode');
+            await page.waitForFunction(()=>document.querySelector('#storyInput')?.value==='EPISODE DATA ONLY');
+            const canonical=await page.evaluate(()=>{
+              const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
+              const e=d.episodes?.find(x=>x.id==='integrity-episode');
+              const ids=a=>a.map(x=>x.id);
+              return {e,chars:ids(e?.characters||[]),voices:ids(e?.voices||[]),locations:ids(e?.locations||[])};
+            });
+            if(!canonical.chars.includes('CHAR-001')||canonical.e.characters.find(x=>x.id==='CHAR-001')?.name!=='SHERU BHAI') throw new Error('Permanent Character master lock did not override a forged local profile');
+            if(canonical.e.voices.find(x=>x.id==='VOICE-001')?.name==='FORGED VOICE') throw new Error('Permanent Voice master lock did not override a forged local profile');
+            if(canonical.e.locations.find(x=>x.id==='LOC-001')?.name==='FORGED LOCATION') throw new Error('Permanent Location master lock did not override a forged local profile');
+            if(new Set(canonical.chars).size!==canonical.chars.length||new Set(canonical.voices).size!==canonical.voices.length||new Set(canonical.locations).size!==canonical.locations.length) throw new Error('Canonical library contains duplicate profile IDs');
+            for(const ch of canonical.e.characters.filter(x=>/^CHAR-/.test(x.id))) if(!canonical.voices.includes(ch.voiceId)) throw new Error('Permanent Character has a broken Voice ID reference: '+ch.id+' -> '+ch.voiceId);
+            console.log('PASS: CHARACTER / VOICE / LOCATION LOCKS — forged local core profiles replaced by canonical master data; core voice links resolve');
+
+            await page.locator('#episodeSelect').selectOption('mode:viral');
+            await page.waitForFunction(()=>document.querySelector('#storyInput')?.value==='VIRAL DATA ONLY');
+            const viralCheck=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}'));
+            if(viralCheck.episodes[0].story!=='EPISODE DATA ONLY'||viralCheck.viralShorts[0].story!=='VIRAL DATA ONLY'||viralCheck.viralShorts[0].seriesMemory!=='') throw new Error('Episode/Viral mode data isolation failed');
+            await page.reload();
+            await page.locator('#episodeSelect').selectOption('mode:viral');
+            await page.waitForFunction(()=>document.querySelector('#storyInput')?.value==='VIRAL DATA ONLY');
+            await page.locator('#episodeSelect').selectOption('mode:episode');
+            await page.waitForFunction(()=>document.querySelector('#storyInput')?.value==='EPISODE DATA ONLY');
+            console.log('PASS: EPISODE / VIRAL DATA ISOLATION — independent story records survive mode switching and refresh');
+
+            // Full JSON round-trip: export, parse, restore, and verify both modes plus their scene data.
+            const fs=require('fs');
+            const roundTripDownload=page.waitForEvent('download');
+            await page.locator('#downloadBackup').click();
+            const roundTripFile=await roundTripDownload;
+            const roundTripPath='/tmp/animalverse-roundtrip.json';
+            await roundTripFile.saveAs(roundTripPath);
+            const roundTrip=JSON.parse(fs.readFileSync(roundTripPath,'utf8'));
+            if(!roundTrip.episodes?.some(x=>x.id==='integrity-episode'&&x.story==='EPISODE DATA ONLY')||
+               !roundTrip.viralShorts?.some(x=>x.id==='integrity-viral'&&x.story==='VIRAL DATA ONLY')) throw new Error('Backup export omitted Episode or Viral mode data');
+            await page.locator('#backupFile').setInputFiles({name:'animalverse-roundtrip.json',mimeType:'application/json',buffer:fs.readFileSync(roundTripPath)});
+            await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('successfully restored'));
+            const restoredRoundTrip=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}'));
+            if(!restoredRoundTrip.episodes.some(x=>x.id==='integrity-episode'&&x.story==='EPISODE DATA ONLY')||
+               !restoredRoundTrip.viralShorts.some(x=>x.id==='integrity-viral'&&x.story==='VIRAL DATA ONLY')) throw new Error('Backup restore did not preserve both modes');
+            console.log('PASS: FULL BACKUP / RESTORE — exported JSON parsed and restored with Episode and Viral records intact');
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

@@ -300,6 +300,13 @@ jobs:
             if(!starterClip.includes('AnimalVerse')) throw new Error('Copy Starter clipboard content missing');
             for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth']) if(!starterClip.includes(rule)) throw new Error('Episode COPY STARTER missing character-change approval safeguard: '+rule);
             console.log('PASS: CHARACTER CHANGE APPROVAL — copied Episode starter carries explicit approval, permanent-ID and retired-ID safeguards');
+            // Viral Shorts must carry the same permanent-character change-control policy.
+            await page.locator('#episodeSelect').selectOption('mode:viral');
+            await page.locator('#copyStarter').click();
+            const viralStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
+            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','VIEW-ONLY']) if(!viralStarterClip.includes(rule)) throw new Error('Viral COPY STARTER missing character-change approval safeguard: '+rule);
+            console.log('PASS: VIRAL CHARACTER CHANGE APPROVAL — copied Viral starter carries explicit approval and permanent-library safeguards');
+            await page.locator('#episodeSelect').selectOption('mode:episode');
             await page.locator('#copyBreakdown').click();
             const breakdownClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!breakdownClip.includes('SCENE 01')) throw new Error('Copy Breakdown clipboard content missing');

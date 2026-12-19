@@ -381,19 +381,16 @@ const source=[s.characterLog,s.action,s.story,s.props,s.expressions,s.notes,s.di
 const ids=new Set([...(Array.isArray(s.characterIds)?s.characterIds:[]),...(source.match(/CHAR-\d{3}/g)||[])].map(x=>String(x).toUpperCase()));
 const voiceIds=new Set([...(Array.isArray(s.voiceIds)?s.voiceIds:[]),...(source.match(/VOICE-\d{3}/g)||[])].map(x=>String(x).toUpperCase()));
 const locationIds=new Set([...(Array.isArray(s.locationIds)?s.locationIds:[]),...(source.match(/LOC-\d{3}/g)||[])].map(x=>String(x).toUpperCase()));
-const hasName=name=>{const n=String(name||'').trim().toLocaleUpperCase();if(!n)return false;const escaped=n.replace(/[.*+?^${}()|[\]\\]/g,'\\function resolveSceneLocks(s){
-const e=seedUniverse(ep());
-const source=[s.characterLog,s.action,s.story,s.dialogue,s.camera,s.continuity,s.title,s.location,s.locationId].filter(Boolean).join('\n').toLocaleUpperCase();
-const ids=new Set([...(Array.isArray(s.characterIds)?s.characterIds:[]),...(source.match(/CHAR-\d{3}/g)||[])].map(String));
-const voiceIds=new Set([...(Array.isArray(s.voiceIds)?s.voiceIds:[]),...(source.match(/VOICE-\d{3}/g)||[])].map(String));
-const locationIds=new Set([...(Array.isArray(s.locationIds)?s.locationIds:[]),...(source.match(/LOC-\d{3}/g)||[])].map(String));
-const explicitNames=(e.characters||[]).filter(c=>{const n=String(c.name||'').trim().toLocaleUpperCase();return n&&source.includes(n)});
-const characters=(e.characters||[]).filter(c=>ids.has(String(c.id))||explicitNames.some(x=>x.id===c.id));
-const linkedVoiceIds=new Set([...voiceIds,...characters.map(c=>c.voiceId).filter(Boolean)]);
-const voices=(e.voices||[]).filter(v=>linkedVoiceIds.has(String(v.id)));
-const locationsSource=[source,...locationIds].join('\n');
-const locations=(e.locations||[]).filter(l=>locationIds.has(String(l.id))||(String(l.name||'').trim()&&locationsSource.includes(String(l.name).toLocaleUpperCase())));
-return{characterIds:characters.map(c=>c.id),voiceIds:voices.map(v=>v.id),locationIds:locations.map(l=>l.id),characters,voices,locations}
+const normalizedSource=' '+source.replace(/[^A-Z0-9]+/g,' ')+' ';
+const hasName=name=>{const n=String(name||'').toLocaleUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();return !!n&&normalizedSource.includes(' '+n+' ')};
+const characters=(e.characters||[]).filter(c=>ids.has(String(c.id||'').toUpperCase())||hasName(c.name));
+const linkedVoiceIds=new Set([...voiceIds,...characters.map(c=>String(c.voiceId||'').toUpperCase()).filter(Boolean)]);
+const voices=(e.voices||[]).filter(v=>linkedVoiceIds.has(String(v.id||'').toUpperCase()));
+const locations=(e.locations||[]).filter(l=>locationIds.has(String(l.id||'').toUpperCase())||hasName(l.name));
+const knownCharacterIds=new Set((e.characters||[]).map(x=>String(x.id||'').toUpperCase()));
+const knownVoiceIds=new Set((e.voices||[]).map(x=>String(x.id||'').toUpperCase()));
+const knownLocationIds=new Set((e.locations||[]).map(x=>String(x.id||'').toUpperCase()));
+return{characterIds:characters.map(c=>c.id),voiceIds:voices.map(v=>v.id),locationIds:locations.map(l=>l.id),characters,voices,locations,unknownCharacterIds:[...ids].filter(x=>!knownCharacterIds.has(x)),unknownVoiceIds:[...voiceIds].filter(x=>!knownVoiceIds.has(x)),unknownLocationIds:[...locationIds].filter(x=>!knownLocationIds.has(x))}
 }function sceneReadiness(s){const r=resolveSceneLocks(s),warnings=[];if(!String(s.action||s.story||'').trim())warnings.push('scene action missing');if(!r.characters.length&&!String(s.characterLog||'').trim())warnings.push('character identity mapping needs review');if(!r.locations.length&&!String(s.location||s.locationId||'').trim())warnings.push('approved location not resolved');if(String(s.dialogue||'').trim()){const labels=[...String(s.dialogue).matchAll(/^\s*([A-Z][A-Z0-9 _-]{1,35})\s*:/gm)].map(x=>x[1].trim());for(const label of labels){const known=r.characters.some(c=>String(c.name||'').toUpperCase()===label)||String(s.characterLog||'').toUpperCase().includes(label);if(!known)warnings.push('dialogue speaker not matched: '+label)}}if(!String(s.camera||'').trim())warnings.push('camera direction will use default');if(!String(s.continuity||'').trim())warnings.push('continuity will use default');return{ready:warnings.length===0,warnings,counts:{characters:r.characters.length,voices:r.voices.length,locations:r.locations.length}}}');return new RegExp('(^|[^A-Z0-9])'+escaped+'([^A-Z0-9]|$)').test(source)};
 const characters=(e.characters||[]).filter(c=>ids.has(String(c.id||'').toUpperCase())||hasName(c.name));
 const linkedVoiceIds=new Set([...voiceIds,...characters.map(c=>String(c.voiceId||'').toUpperCase()).filter(Boolean)]);

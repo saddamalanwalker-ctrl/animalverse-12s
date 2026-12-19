@@ -271,6 +271,9 @@ jobs:
             await page.evaluate(()=>window.confirm=()=>true);
             await page.locator('#clearVideo').click();
             if(await page.locator('#videoPrompt').inputValue()!=='') throw new Error('CLEAR VIDEO did not empty the prompt');
+            await page.evaluate(()=>navigator.clipboard.writeText('STORY CLEAR BUTTON TEST'));
+            await page.locator('#pasteStory').click();
+            await page.waitForFunction(()=>document.querySelector('#storyInput').value==='STORY CLEAR BUTTON TEST');
             await page.locator('#clearStory').click();
             if(await page.locator('#storyInput').inputValue()!=='') throw new Error('CLEAR STORY did not empty the story');
             await page.locator('#clearBreakdown').click();

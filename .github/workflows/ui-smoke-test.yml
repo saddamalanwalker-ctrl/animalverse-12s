@@ -538,7 +538,7 @@ jobs:
               'DIALOGUE: No dialogue.',
               'CAMERA: Static medium shot.',
               'CONTINUITY: Continue from Scene 01 without changing the location.'
-            ].join('\\n');
+            ].join('\n');
             await qa.evaluate(t=>navigator.clipboard.writeText(t),edgeBreakdown);
             await qa.locator('#pasteBreakdown').click();
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,edgeBreakdown);

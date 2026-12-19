@@ -85,14 +85,15 @@ jobs:
               const e=d.episodes?.[0]||{};
               const chars=e.characters||[],voices=e.voices||[],locations=e.locations||[];
               const unique=a=>new Set(a.map(x=>x.id)).size===a.length;
-              return {charIds:chars.map(x=>x.id),voiceIds:voices.map(x=>x.id),locationIds:locations.map(x=>x.id),
+              return {charIds:chars.map(x=>x.id),charNames:chars.map(x=>x.name),voiceIds:voices.map(x=>x.id),voiceNames:voices.map(x=>x.name),locationIds:locations.map(x=>x.id),
                 unique:unique(chars)&&unique(voices)&&unique(locations),
                 broken:chars.filter(c=>c.voiceId&&!voices.some(v=>v.id===c.voiceId)).map(c=>c.id+' -> '+c.voiceId)};
             });
             if(!masterIntegrity.unique) throw new Error('Canonical Character/Voice/Location IDs are not unique');
             if(masterIntegrity.broken.length) throw new Error('Broken Character-to-Voice references: '+masterIntegrity.broken.join(', '));
-            for(const id of ['CHAR-001','CHAR-002','CHAR-003','CHAR-004','CHAR-005','CHAR-006','CHAR-007','CHAR-008','CHAR-009']) if(!masterIntegrity.charIds.includes(id)) throw new Error('Missing permanent Character reference '+id);
-            console.log('PASS: TEXT-ONLY CHARACTER IDENTITY INTEGRITY — permanent core IDs are unique and all assigned Voice IDs resolve');
+            for(const id of ['CHAR-001','CHAR-002','CHAR-003','CHAR-004','CHAR-005','CHAR-006','CHAR-008','CHAR-009']) if(!masterIntegrity.charIds.includes(id)) throw new Error('Missing permanent Character reference '+id);
+            if(!masterIntegrity.charNames.includes('ZUBI')||masterIntegrity.charNames.includes('ZORO')||masterIntegrity.voiceNames.some(n=>n.includes('ZORO'))) throw new Error('Family library must contain ZUBI and must not contain ZORO');
+            console.log('PASS: TEXT-ONLY CHARACTER IDENTITY INTEGRITY — eight permanent core IDs are unique, ZUBI is retained, ZORO is removed, and assigned Voice IDs resolve');
 
             // The app intentionally uses read-only textareas populated by its PASTE buttons.
             await page.locator('#storyBox summary').click();

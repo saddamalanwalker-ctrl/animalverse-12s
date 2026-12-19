@@ -192,6 +192,16 @@ jobs:
                 e.breakdown==='LEGACY BREAKDOWN MUST SURVIVE' &&
                 e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE';
             },{timeout:5000});
+            // Invalid backup must be rejected without mutating the currently restored workspace.
+            const beforeInvalidRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            await page.locator('#backupFile').setInputFiles({
+              name:'invalid-animalverse-backup.json',mimeType:'application/json',
+              buffer:Buffer.from(JSON.stringify({episodes:'not-an-array'}))
+            });
+            await page.waitForFunction(()=>document.querySelector('#toast')?.innerText().includes('Restore failed'));
+            const afterInvalidRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            if(afterInvalidRestore!==beforeInvalidRestore) throw new Error('Invalid backup changed the existing workspace data');
+
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             // New Settings expose only Aspect Ratio and Duration; legacy videoType is ignored by the UI.

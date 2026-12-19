@@ -28,3 +28,11 @@ This studio does not generate images or request image uploads. Character identit
 Project autosave is local to the current browser. Export JSON backups regularly.
 
 Deployment note: If the first deployment reports that Pages is not configured, open **Settings → Pages**, select **GitHub Actions**, then rerun the Pages workflow from the **Actions** tab.
+
+## Character Library change control
+
+- The Character Manager and Master Log are read-only; users do not need to manually add, edit, or delete profiles.
+- ChatGPT is the change-control assistant. It must identify the exact profile and proposed changes, explain continuity impact, and obtain explicit approval before modifying permanent canon.
+- Approved permanent Character, Voice, and Location changes are made in the source-controlled Master Library and reach the live page only after the GitHub Pages deployment succeeds.
+- Permanent IDs are never silently changed or reused. Destructive deletion requires explicit confirmation; retiring a profile is preferred when existing stories may reference it.
+- This GitHub Pages app has no live ChatGPT write API. Changes are committed and deployed through the connected repository, not written directly into an open browser session.

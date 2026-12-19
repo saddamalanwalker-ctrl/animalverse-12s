@@ -99,7 +99,7 @@ jobs:
             if(!(await page.locator('#storyView').evaluate(e=>e.classList.contains('active')))) throw new Error('STORY tab failed');
 
             await page.locator('#addEpisode').click();
-            if(await page.locator('#episodeSelect option').count()!==2) throw new Error('New Episode button failed');
+            if(await page.locator('#episodeSelect optgroup[label="EPISODES"] option').count()!==2) throw new Error('New Episode button failed');
 
             const downloadPromise=page.waitForEvent('download');
             await page.locator('#downloadBackup').click();

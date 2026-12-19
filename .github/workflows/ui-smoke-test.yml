@@ -582,6 +582,33 @@ jobs:
             for(const required of ['CHAR-001 | SHERU BHAI','VOICE-001','LOC-001','silver key','calm and confident','SHERU BHAI: সবাই ভালো আছো?','DURATION: EXACTLY 15 SECONDS']) if(!edgeCommand.includes(required)) throw new Error('Critical scene command field missing: '+required);
             console.log('PASS: CRITICAL SCENE PARSING — two scenes, ID locks, dialogue, props and expressions preserved; duration capped at 15s');
 
+            // Unknown Character / Voice / Location IDs must be surfaced by preflight,
+            // including IDs placed in props/expressions rather than the ID headings.
+            const invalidReferenceBreakdown=[
+              'SCENE 01 — Invalid Reference Preflight',
+              'CHARACTER IDS: CHAR-999',
+              'VOICE IDS: VOICE-999',
+              'LOCATION ID: LOC-999',
+              'DURATION: exactly 15 seconds',
+              'CHARACTER LOG: CHAR-999 UNKNOWN GUEST',
+              'ACTION: An unknown guest enters the approved room.',
+              'PROPS: A case marked VOICE-998 is placed on the table.',
+              'EXPRESSIONS: Keep CHAR-998 identity details out of frame.',
+              'DIALOGUE: UNKNOWN SPEAKER: এই কথাটি কার?',
+              'CAMERA: Static medium shot.',
+              'CONTINUITY: Keep the room unchanged.'
+            ].join('\\n');
+            await qa.evaluate(t=>navigator.clipboard.writeText(t),invalidReferenceBreakdown);
+            await qa.locator('#pasteBreakdown').click();
+            await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,invalidReferenceBreakdown);
+            await qa.locator('#buildScenes').click();
+            await qa.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: REVIEW'));
+            const preflightText=await qa.locator('#sceneEditor').innerText();
+            for(const required of ['unrecognized Character ID: CHAR-999','unrecognized Character ID: CHAR-998','unrecognized Voice ID: VOICE-999','unrecognized Voice ID: VOICE-998','unrecognized Location ID: LOC-999','dialogue speaker not matched: UNKNOWN SPEAKER']) {
+              if(!preflightText.includes(required)) throw new Error('Scene preflight did not flag invalid reference: '+required+'; got '+preflightText);
+            }
+            console.log('PASS: SCENE REFERENCE PREFLIGHT — unknown Character, Voice, Location IDs and unapproved dialogue speakers are flagged, including IDs in props and expressions');
+
             // The app must block copying any manually pasted video prompt over 5,000 characters.
             await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
             await qa.locator('#copyVideo').click();

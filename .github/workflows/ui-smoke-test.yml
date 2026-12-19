@@ -293,7 +293,8 @@ jobs:
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             // New Settings expose only Aspect Ratio and Duration; legacy videoType is ignored by the UI.
-            await page.locator('#storyView details.workbox summary').first().click();
+            await page.locator('#storyView details.workbox').evaluate(el=>{el.open=true});
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active') && document.querySelector('#storyView details.workbox')?.open===true && getComputedStyle(document.querySelector('#ratioSelect')).display!=='none');
             if(await page.locator('#videoTypeSelect').count()!==0) throw new Error('Removed VIDEO TYPE control is still visible in the UI');
             await page.locator('#ratioSelect').selectOption('16:9');
             await page.locator('#durationSelect').selectOption('10');

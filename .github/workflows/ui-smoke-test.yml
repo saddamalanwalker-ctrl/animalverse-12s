@@ -562,7 +562,7 @@ jobs:
 
             // A malformed backup must fail closed and leave the existing workspace unchanged.
             const beforeInvalidBackup=await qa.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
-            await qa.locator('#backupFile').setInputFiles({name:'invalid-workspace.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({episodes:'not-an-array',viralShorts:[]}))});
+            await qa.locator('#backupFile').setInputFiles({name:'invalid-workspace.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({episodes:'not-an-array',viralShorts:'not-an-array'}))});
             await qa.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('invalid workspace structure'));
             const afterInvalidBackup=await qa.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
             if(beforeInvalidBackup!==afterInvalidBackup) throw new Error('Malformed backup modified the existing workspace');

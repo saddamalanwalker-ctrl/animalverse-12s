@@ -298,6 +298,8 @@ jobs:
             await page.locator('#copyStarter').click();
             const starterClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!starterClip.includes('AnimalVerse')) throw new Error('Copy Starter clipboard content missing');
+            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth']) if(!starterClip.includes(rule)) throw new Error('Episode COPY STARTER missing character-change approval safeguard: '+rule);
+            console.log('PASS: CHARACTER CHANGE APPROVAL — copied Episode starter carries explicit approval, permanent-ID and retired-ID safeguards');
             await page.locator('#copyBreakdown').click();
             const breakdownClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!breakdownClip.includes('SCENE 01')) throw new Error('Copy Breakdown clipboard content missing');
@@ -356,6 +358,12 @@ jobs:
             const popup=await popupPromise;
             await popup.waitForLoadState();
             if(!(await popup.locator('body').innerText()).includes('Master')) throw new Error('Master Log did not open');
+            const masterControls=await popup.locator('input,textarea,select,button,[contenteditable="true"]').count();
+            if(masterControls!==0) throw new Error('Master Log is not strictly view-only; editable controls found: '+masterControls);
+            if(!(await popup.locator('body').innerText()).includes('READ ONLY · VIEW ONLY')) throw new Error('Master Log read-only notice missing');
+            const masterLogData=await popup.locator('body').innerText();
+            if(!masterLogData.includes('SHERU BHAI')||!masterLogData.includes('SARA BHABI')) throw new Error('Master Log canonical core characters missing');
+            console.log('PASS: MASTER LOG READ-ONLY — no inputs, buttons, selects or contenteditable controls; canonical library visible');
             await popup.close();
 
             await page.evaluate(()=>window.confirm=()=>true);

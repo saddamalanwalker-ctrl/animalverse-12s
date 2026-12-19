@@ -634,7 +634,7 @@ const finish=()=>{
 for(let raw of lines){
  const line=raw.trim();
  if(/^\x60{3}/.test(line))continue;
- let h=line.match(/^(?:#{1,4}\s*)?SCENE\s*0*(\d+)(?:\s*[:—–-]\s*(.*))?$/i);
+ let h=line.replace(/[\u00a0\u2000-\u200b\u202f\u205f\u3000]/g,' ').match(/^(?:#{1,4}\s*)?SCENE\s*0*(\d+)\b(?:\s*(?:[:：—–-]\s*)?(.*))?$/i);
  if(h){finish();cur={number:+h[1],title:(h[2]||'').trim()||'Scene '+h[1],story:'',action:'',props:'',expressions:'',notes:'',dialogue:'',camera:'',continuity:'',characterLog:'',characterIds:[],voiceIds:[],locationIds:[]};section='action';continue}
  if(!cur)continue;
  let m;

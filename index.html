@@ -543,7 +543,7 @@ e.story,
 '- Props, positions, eyelines, outfits and previous-to-next scene continuity are consistent.',
 '- Preserve the story’s actual ending. Do not invent a reveal or cliffhanger when the approved story has none; do not explain an unresolved mystery before the story does.',
 '- Return ONLY one fenced plain-text code block. Nothing may appear after its closing fence.'
-].join('\n\n')}function sceneCommand(s){
+].join('\n\n')}function clarifyPropState(text){return String(text||'').replace(/\bThe\s+([A-Za-z][A-Za-z0-9'’ -]*?)\s+is\s+not\s+yet\s+shown\s+as\s+missing\b/gi,(_,prop)=>'Do not show the '+prop.trim()+' in this scene. Do not suggest that it is missing.')}function sceneCommand(s){
 const e=ep(),r=resolveSceneLocks(s);
 const chars=r.characters.map(x=>[x.id+' | '+x.name+' | '+x.species,'IDENTITY: '+x.appearance,'PERMANENT OUTFIT: '+x.outfit,'PERMANENT VOICE ID: '+x.voiceId].join('\n')).join('\n\n');
 const speciesLock=r.characters.map(x=>x.name+' = '+x.species+' ('+x.id+')').join('; ');
@@ -573,10 +573,10 @@ voices||'Use the exact Voice IDs assigned in the Scene Character Log. Guest voic
 places||((unresolvedLocation||'').trim()?'LOCATION REFERENCE: '+unresolvedLocation:'LOCATION ID NOT RESOLVED: inspect the supplied scene breakdown and use only its explicitly approved location. Do not invent a location or ID.'),
 '',
 'LOCATION EXTENSION AND PROP STATE LOCK',
-'Preserve the approved location identity and established geography. If the exact scene action explicitly places characters in a yard, garden, corridor or other sub-area of an approved property, show that sub-area as part of the same approved location; do not relocate the scene or invent another property. Preserve every prop state exactly as written. If a prop is stated to be not shown, do not render it, hint at its absence, imply it is missing, or introduce a search/reaction about it. Do not reveal future-scene information early.',
+'Preserve the approved location identity and established geography. If the exact scene action explicitly places characters in a yard, garden, corridor or other sub-area of an approved property, show that sub-area as part of the same approved location; do not relocate the scene or invent another property. Preserve every prop state exactly as written. Resolve ambiguous wording such as “the [prop] is not yet shown as missing” into a clear instruction that the prop must not appear and must not be implied missing. If a prop is stated to be not shown, do not render it, hint at its absence, imply it is missing, or introduce a search/reaction about it. Do not reveal future-scene information early.',
 '',
 'EXACT SCENE ACTIONS',
-s.action||s.story||'Follow the scene breakdown exactly. Do not add, remove, reorder or merge actions.',
+clarifyPropState(s.action||s.story||'Follow the scene breakdown exactly. Do not add, remove, reorder or merge actions.'),
 '',
 'PERMANENT FAMILY ADDRESS LOCK',
 'SARA BHABI addresses her husband SHERU BHAI as “শেরু”; SHERU BHAI addresses his wife SARA BHABI as “সারা”; their children ZUBI and ZORO address SHERU BHAI as “বাবা” and SARA BHABI as “মা”. Other characters address SHERU BHAI as “শেরু ভাই” and SARA BHABI as “সারা ভাবি”. Preserve canonical English prompt names Sheru Bhai and Sara Bhabi.',

@@ -373,11 +373,11 @@ jobs:
             await page.waitForFunction(()=>{
               const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
               const e=d.episodes?.find(x=>x.id===d.activeId);
-              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='10';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='15';
             });
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='10';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='15';
             });
 
             // Remaining controls: previous/next scene, prompt limit/counter, and clear buttons.

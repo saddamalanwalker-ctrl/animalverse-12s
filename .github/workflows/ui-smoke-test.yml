@@ -69,9 +69,10 @@ jobs:
 
             // The app intentionally uses read-only textareas populated by its PASTE buttons.
             await page.locator('#storyBox summary').click();
-            await page.evaluate(()=>navigator.clipboard.writeText('A test story for AnimalVerse.'));
+            const approvedStory="A small rabbit enters a quiet library. It notices a silver key on an oak desk. The key remains on the desk while the rabbit looks curious, not frightened.";
+            await page.evaluate(t=>navigator.clipboard.writeText(t),approvedStory);
             await page.locator('#pasteStory').click();
-            await page.waitForFunction(()=>document.querySelector('#storyInput').value==='A test story for AnimalVerse.');
+            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
 
             await page.locator('#breakdownBox summary').click();
             await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nACTION: A rabbit enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: The rabbit looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.'));
@@ -97,11 +98,17 @@ jobs:
             await page.locator('#copyStarter').click();
             const episodeStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!episodeStarterClip.trim()||!episodeStarterClip.toUpperCase().includes('EPISODE')) throw new Error('Episode COPY STARTER did not generate an episode starter command');
-            console.log('PASS: EPISODE COPY STARTER — non-empty episode-specific starter command copied');
+            for(const required of ['DAILY TREND RESEARCH','STAGE 1 STORY CREATION SCOPE','STAGE 2 — SCENE BREAKDOWN ONLY','STAGE 3 — SCENE SPLITTING','STAGE 4 — ONE VIDEO PROMPT PER SCENE','STAGE 5 — EPISODE HANDOFF','SERIES MEMORY AND EPISODE HANDOFF','QUALITY GATE','No image generation']) if(!episodeStarterClip.includes(required)) throw new Error('Episode COPY STARTER missing required instruction: '+required);
+            if(episodeStarterClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY STARTER still contains rigid scene-count/runtime conflict');
+            if(!episodeStarterClip.includes('Story fidelity overrides runtime preferences')) throw new Error('Episode COPY STARTER missing adaptive story-first runtime rule');
+            console.log('PASS: EPISODE COPY STARTER — stage workflow, research, canon and adaptive timing instructions verified');
             await page.locator('#copyBreakdown').click();
             const episodeBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!episodeBreakdownCommandClip.trim()||!episodeBreakdownCommandClip.toUpperCase().includes('BREAKDOWN')) throw new Error('Episode COPY BREAKDOWN did not generate a breakdown command');
-            console.log('PASS: EPISODE COPY BREAKDOWN — breakdown instruction copied');
+            for(const required of ['APPROVED FULL STORY',approvedStory,'STORY FIDELITY','ADAPTIVE STORY-BASED RUNTIME VALIDATION','CHARACTER IDENTITY','LOCATION AND PROP IDENTITY LOCK','CHARACTER CONTINUITY','DIALOGUE INTEGRITY','REQUIRED SCENE FORMAT','CHARACTER LOG','EXPRESSIONS','CAMERA','CONTINUITY']) if(!episodeBreakdownCommandClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing required content: '+required);
+            if(episodeBreakdownCommandClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY BREAKDOWN contains rigid runtime instruction');
+            if(!episodeBreakdownCommandClip.includes('closing fence MUST be the absolute final content')) throw new Error('Episode COPY BREAKDOWN missing final code-block output rule');
+            console.log('PASS: EPISODE COPY BREAKDOWN — approved story and all production-critical breakdown rules verified');
 
             // Explicit Episode-mode COPY VIDEO PROMPT test: open scene view, paste a valid prompt, then copy it back.
             await page.locator('#scenesTab').click();
@@ -135,6 +142,9 @@ jobs:
             await page.locator('#copyStarter').click();
             const viralStarter=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('GENERATE EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
+            for(const required of ['FIRST RESPONSE','TREND CHECK','STORY SHAPE','RUNTIME:','PERMANENT CHARACTER LIBRARY','PERMANENT VOICE LIBRARY','APPROVED LOCATION LIBRARY','MASTER LOCKS','AUDIO:','VISUAL OUTPUT:','WORKFLOW:','OUTPUT RULE:']) if(!viralStarter.includes(required)) throw new Error('Viral COPY STARTER missing required instruction: '+required);
+            if(viralStarter.includes('SERIES MEMORY')||viralStarter.includes('NEXT-EPISODE')) throw new Error('Viral COPY STARTER leaked episode-only continuity');
+            console.log('PASS: VIRAL COPY STARTER CONTENT — hook, runtime, libraries, audio, visual and standalone workflow verified');
 
             // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,
             // scene build, scene command and final video-prompt clipboard.
@@ -144,6 +154,10 @@ jobs:
             await page.locator('#copyBreakdown').click();
             const viralBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralBreakdownCommandClip.includes('VIRAL SHORT SCENE BREAKDOWN COMMAND')||!viralBreakdownCommandClip.includes('NO EPISODE CONTINUITY')||viralBreakdownCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY BREAKDOWN did not generate standalone instructions');
+            if(!viralBreakdownCommandClip.includes(approvedStory)||!viralBreakdownCommandClip.includes('30–45 seconds')||!viralBreakdownCommandClip.includes('cumulative timeline')) throw new Error('Viral COPY BREAKDOWN missing approved story or runtime/timeline rules');
+            for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
+            if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
+            console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 30–45s timeline and all required scene fields verified');
             const viralBreakdown='SCENE 01 — Find the key\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION ID: LOC-001\\nDURATION: 12 seconds\\nCHARACTER LOG: Rabbit, same approved identity.\\nACTION: The rabbit finds a silver key on the oak desk.\\nPROPS: Silver key; oak desk.\\nEXPRESSIONS: Curious and relieved.\\nDIALOGUE: I found it!\\nCAMERA: Medium shot.\\nCONTINUITY: Keep the key visible.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),viralBreakdown);
             await page.locator('#pasteBreakdown').click();

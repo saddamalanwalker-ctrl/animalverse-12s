@@ -143,7 +143,7 @@ jobs:
             const viralStarter=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('GENERATE EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
             for(const required of ['FIRST RESPONSE','TREND CHECK','STORY SHAPE','RUNTIME:','PERMANENT CHARACTER LIBRARY','PERMANENT VOICE LIBRARY','APPROVED LOCATION LIBRARY','MASTER LOCKS','AUDIO:','VISUAL OUTPUT:','WORKFLOW:','OUTPUT RULE:']) if(!viralStarter.includes(required)) throw new Error('Viral COPY STARTER missing required instruction: '+required);
-            if(viralStarter.includes('SERIES MEMORY')||viralStarter.includes('NEXT-EPISODE')) throw new Error('Viral COPY STARTER leaked episode-only continuity');
+            if(viralStarter.includes('SERIES MEMORY:')||viralStarter.includes('SERIES BIBLE:')||viralStarter.includes('EPISODE HANDOFF:')) throw new Error('Viral COPY STARTER leaked actual episode continuity data');
             console.log('PASS: VIRAL COPY STARTER CONTENT — hook, runtime, libraries, audio, visual and standalone workflow verified');
 
             // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,

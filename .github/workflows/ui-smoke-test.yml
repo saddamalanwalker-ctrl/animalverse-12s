@@ -368,7 +368,8 @@ jobs:
             const breakdownClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!breakdownClip.includes('SCENE 01')) throw new Error('Copy Breakdown clipboard content missing');
 
-            // New Episode inherits the independent Aspect Ratio and Duration settings.
+            // A new Episode inherits the selected Aspect Ratio; the permanent scene-duration lock remains 15 seconds.
+            await page.locator('#ratioSelect').evaluate(el=>{el.value='16:9';el.dispatchEvent(new Event('change',{bubbles:true}))});
             await page.locator('#addEpisode').click();
             await page.waitForFunction(()=>{
               const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');

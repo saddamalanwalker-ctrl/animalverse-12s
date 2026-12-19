@@ -103,7 +103,9 @@ jobs:
             if(!episodeBreakdownCommandClip.trim()||!episodeBreakdownCommandClip.toUpperCase().includes('BREAKDOWN')) throw new Error('Episode COPY BREAKDOWN did not generate a breakdown command');
             console.log('PASS: EPISODE COPY BREAKDOWN — breakdown instruction copied');
 
-            // Explicit Episode-mode COPY VIDEO PROMPT test: paste a valid prompt, then copy it back.
+            // Explicit Episode-mode COPY VIDEO PROMPT test: open scene view, paste a valid prompt, then copy it back.
+            await page.locator('#scenesTab').click();
+            await page.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             const episodeVideoPrompt='EPISODE MODE VIDEO PROMPT TEST — cinematic photorealistic rabbit in the library, stable identity, natural movement, no text or watermark.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),episodeVideoPrompt);
             await page.locator('#pasteVideo').click();

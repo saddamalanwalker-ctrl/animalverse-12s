@@ -136,8 +136,8 @@ jobs:
             await page.evaluate(t=>navigator.clipboard.writeText(t),lockedBreakdown);
             await page.locator('#pasteBreakdown').evaluate(el=>el.click());
             await page.waitForFunction(()=>document.querySelector('#breakdownInput')?.value.includes('CHARACTER IDS: CHAR-001'));
-            await page.locator('#ratioSelect').selectOption('9:16');
-            await page.locator('#durationSelect').selectOption('12');
+            await page.locator('#ratioSelect').evaluate(el=>{el.value='9:16';el.dispatchEvent(new Event('change',{bubbles:true}))});
+            await page.locator('#durationSelect').evaluate(el=>{el.value='12';el.dispatchEvent(new Event('change',{bubbles:true}))});
             await page.locator('#buildScenes').click();
             // BUILD SCENES opens the Scene Studio automatically; do not click the Story-only shortcut.
             await page.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: READY'));

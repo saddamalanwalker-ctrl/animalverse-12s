@@ -290,6 +290,8 @@ jobs:
               name:'legacy-animalverse-backup.json',mimeType:'application/json',
               buffer:Buffer.from(JSON.stringify(legacyBackup))
             });
+            // File input change handler is async (File.text); wait until restore completes before switching modes.
+            await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('Backup successfully restored'),{timeout:10000});
             await page.locator('#episodeSelect').selectOption('mode:episode');
             await page.waitForFunction(()=>{
               const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');

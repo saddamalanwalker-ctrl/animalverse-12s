@@ -111,6 +111,11 @@ jobs:
 
             await page.locator('#buildScenes').click();
             if(await page.locator('#sceneList .scene-item').count()!==1) throw new Error('BUILD button failed');
+            await page.locator('#storyTab').click();
+            await page.locator('#openStudio').click();
+            await page.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
+            if(!(await page.locator('#sceneEditor').innerText()).includes('SCENE 01')) throw new Error('SCENE STUDIO button did not open the built scene');
+            console.log('PASS: SCENE STUDIO NAVIGATION — button opens the built scene in the scene editor');
             const sceneData=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0]?.scenes?.[0]||{});
             if(!sceneData.props?.includes('silver key')||!sceneData.props?.includes('oak desk')) throw new Error('Universal parser lost multi-line PROP state: '+JSON.stringify(sceneData));
             if(!sceneData.expressions?.includes('curious')) throw new Error('Universal parser lost EXPRESSIONS section');

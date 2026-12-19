@@ -75,7 +75,7 @@ jobs:
             await page.waitForFunction(()=>document.querySelector('#storyInput').value==='A test story for AnimalVerse.');
 
             await page.locator('#breakdownBox summary').click();
-            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\\nACTION: A rabbit enters a quiet library.\\nPROPS: The silver key is not yet shown as missing.\\nThe key remains on the oak desk.\\nEXPRESSIONS: The rabbit looks curious, not frightened.\\nDIALOGUE: No dialogue.\\nCAMERA: Wide shot.'));
+            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nACTION: A rabbit enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: The rabbit looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.'));
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
 
@@ -175,7 +175,7 @@ jobs:
 
             // Auto-save must retain story and breakdown after a fresh page load.
             await page.locator('#storyInput').evaluate(el=>{el.value='AUTOSAVE STORY PERSISTENCE';el.dispatchEvent(new Event('input',{bubbles:true}))});
-            await page.locator('#breakdownInput').evaluate(el=>{el.value='SCENE 01 — COPY TEST\\nCHARACTER IDS: CHAR-001\\nVOICE IDS: VOICE-001\\nLOCATION ID: LOC-001\\nDIALOGUE: কী খবর?';el.dispatchEvent(new Event('input',{bubbles:true}))});
+            await page.locator('#breakdownInput').evaluate(el=>{el.value='SCENE 01 — COPY TEST\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDIALOGUE: কী খবর?';el.dispatchEvent(new Event('input',{bubbles:true}))});
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
               return e?.story==='AUTOSAVE STORY PERSISTENCE'&&e?.breakdown?.includes('COPY TEST');

@@ -124,7 +124,7 @@ jobs:
             const sceneCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!sceneCommandClip.includes('PROPS, OBJECTS AND STATE')||!sceneCommandClip.includes('EXPRESSIONS AND EMOTIONAL PERFORMANCE')) throw new Error('Scene command omitted parsed prop or expression fields');
             if(!sceneCommandClip.includes('may remain visible')||!sceneCommandClip.includes('not depict it as missing')) throw new Error('Prop-state semantics were changed incorrectly');
-            if(sceneCommandClip.includes('SARA BHABI addresses')||sceneCommandClip.includes('natural Bangladesh Bengali')) throw new Error('Unrelated family or language rule leaked into a generic story');
+            if(sceneCommandClip.includes('ZARA addresses')||sceneCommandClip.includes('natural Bangladesh Bengali')) throw new Error('Unrelated family or language rule leaked into a generic story');
             console.log('PASS: EPISODE COPY COMMAND — generated scene command includes parsed story breakdown fields');
 
             // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
@@ -399,7 +399,7 @@ jobs:
             if(masterControls!==0) throw new Error('Master Log is not strictly view-only; editable controls found: '+masterControls);
             if(!(await popup.locator('body').innerText()).includes('READ ONLY · VIEW ONLY')) throw new Error('Master Log read-only notice missing');
             const masterLogData=await popup.locator('body').innerText();
-            if(!masterLogData.includes('SHERU BHAI')||!masterLogData.includes('ZARA BHABI')||!masterLogData.includes('ZUBI')||masterLogData.includes('ZORO')) throw new Error('Master Log canonical family structure is incorrect');
+            if(!masterLogData.includes('SHERU BHAI')||!masterLogData.includes('ZARA')||!masterLogData.includes('ZUBI')||masterLogData.includes('ZORO')) throw new Error('Master Log canonical family structure is incorrect');
             console.log('PASS: MASTER LOG READ-ONLY — no inputs, buttons, selects or contenteditable controls; canonical library visible');
             await popup.close();
 

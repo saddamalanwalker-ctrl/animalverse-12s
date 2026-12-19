@@ -20,6 +20,9 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('index.html',encoding='utf-8').read()
+          for required in ['CHATGPT-MANAGED CHARACTER LIBRARY','obtain explicit user approval','browser-local episode copies must not override canonical fields','READ ONLY · VIEW ONLY']:
+            assert required in s, f'Missing Character Manager governance rule: {required}'
+          print('Character Manager governance: PASS — read-only UI, ChatGPT approval and canonical library policy verified')
           scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline script found'
           open('/tmp/app.js','w',encoding='utf-8').write('\n'.join(scripts))

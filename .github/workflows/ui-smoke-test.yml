@@ -399,7 +399,7 @@ jobs:
             if(masterControls!==0) throw new Error('Master Log is not strictly view-only; editable controls found: '+masterControls);
             if(!(await popup.locator('body').innerText()).includes('READ ONLY · VIEW ONLY')) throw new Error('Master Log read-only notice missing');
             const masterLogData=await popup.locator('body').innerText();
-            if(!masterLogData.includes('SHERU BHAI')||!masterLogData.includes('SARA BHABI')) throw new Error('Master Log canonical core characters missing');
+            if(!masterLogData.includes('SHERU BHAI')||!masterLogData.includes('ZARA BHABI')||!masterLogData.includes('ZUBI')||masterLogData.includes('ZORO')) throw new Error('Master Log canonical family structure is incorrect');
             console.log('PASS: MASTER LOG READ-ONLY — no inputs, buttons, selects or contenteditable controls; canonical library visible');
             await popup.close();
 

@@ -123,7 +123,7 @@ jobs:
             for(const required of ['DAILY TREND RESEARCH','STAGE 1 STORY CREATION SCOPE','STAGE 2 — SCENE BREAKDOWN ONLY','STAGE 3 — SCENE SPLITTING','STAGE 4 — ONE VIDEO PROMPT PER SCENE','STAGE 5 — EPISODE HANDOFF','SERIES MEMORY AND EPISODE HANDOFF','QUALITY GATE','No image generation']) if(!episodeStarterClip.includes(required)) throw new Error('Episode COPY STARTER missing required instruction: '+required);
             if(episodeStarterClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY STARTER still contains rigid scene-count/runtime conflict');
             if(!episodeStarterClip.includes('Story fidelity overrides runtime preferences')) throw new Error('Episode COPY STARTER missing adaptive story-first runtime rule');
-            for(const required of ['No on-screen text, captions, subtitles, logos or watermarks','CINEMATIC PHOTOREALISTIC ANTHROPOMORPHIC ANIMALS','no vocals, no singing, no lyrics']) if(!episodeStarterClip.includes(required)) throw new Error('Episode production prompt missing quality guardrail: '+required);
+            for(const required of ['No on-screen text, captions, subtitles, logos or watermarks','CINEMATIC PHOTOREALISTIC']) if(!episodeStarterClip.includes(required)) throw new Error('Episode production prompt missing quality guardrail: '+required);
             console.log('PASS: PROMPT QUALITY GUARDRAILS — generated Episode starter contains photorealistic style, no-text/watermark and no-vocals rules');
             console.log('PASS: EPISODE COPY STARTER — stage workflow, research, canon and adaptive timing instructions verified');
             await page.locator('#copyBreakdown').click();

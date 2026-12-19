@@ -540,7 +540,7 @@ jobs:
             console.log('PASS: MOBILE RESPONSIVE LAYOUT — 390px Episode and Viral modes show primary controls without horizontal overflow');
             await mobile.close();
 
-            // Additional critical edge cases: multi-scene parsing, duration bounds, exact prompt payload, prompt-size guard and invalid-backup safety.
+            // Additional critical edge cases: multi-scene parsing, permanent 15-second duration lock, exact prompt payload, prompt-size guard and invalid-backup safety.
             const qa=await context.newPage();
             qa.on('pageerror',e=>errors.push('QA: '+e.message));
             await qa.goto('http://127.0.0.1:4173/index.html');
@@ -575,7 +575,7 @@ jobs:
             const edgeScenes=await qa.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0]?.scenes||[]);
             if(edgeScenes.length!==2) throw new Error('Multi-scene parser did not preserve both numbered scenes');
             if(edgeScenes[0].duration!=='15') throw new Error('Duration upper bound failed; expected 15 seconds, got '+edgeScenes[0].duration);
-            if(edgeScenes[1].duration!=='1') throw new Error('Duration lower bound failed; expected 1 second, got '+edgeScenes[1].duration);
+            if(edgeScenes[1].duration!=='15') throw new Error('Permanent 15-second scene-duration lock failed for Scene 02; expected 15 seconds, got '+edgeScenes[1].duration);
             if(!edgeScenes[0].props.includes('silver key')||!edgeScenes[0].expressions.includes('calm and confident')) throw new Error('Multi-line props or expressions were lost by the parser');
             await qa.locator('#copyVideoCommand').click();
             const edgeCommand=await qa.evaluate(()=>navigator.clipboard.readText());

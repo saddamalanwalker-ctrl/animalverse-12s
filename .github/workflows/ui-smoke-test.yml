@@ -149,6 +149,7 @@ jobs:
             if(viralVideoClip!==viralVideoPrompt) throw new Error('Viral COPY VIDEO PROMPT did not copy the pasted prompt exactly');
             await page.locator('#episodeSelect').selectOption('mode:episode');
             if(await page.locator('#episodeSelect optgroup[label="EPISODES"] option').count()!==2) throw new Error('Switching back to Episode Mode did not preserve episode records');
+            await page.locator('#storyTab').click();
             await page.locator('#restoreBackup').click();
             if(await page.locator('#backupFile').count()===0) throw new Error('Restore file input missing');
 

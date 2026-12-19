@@ -639,7 +639,10 @@ for(let raw of lines){
  if(/^\x60{3}/.test(line))continue;
  let heading=line.normalize('NFKC').replace(/[\u200b-\u200d\uFEFF]/g,'').replace(/[\u00a0\u2000-\u200b\u202f\u205f\u3000]/g,' ').replace(/^\*\*|\*\*$/g,'').trim();let h=heading.match(/^(?:#{1,4}\s*)?SCENE\s*0*(\d+)(?:\s*(?:[:：—–-]\s*)?(.*))?$/i);
  if(h){finish();cur={number:+h[1],title:(h[2]||'').trim()||'Scene '+h[1],story:'',action:'',props:'',expressions:'',notes:'',dialogue:'',camera:'',continuity:'',characterLog:'',characterIds:[],voiceIds:[],locationIds:[]};section='action';continue}
+ if(/^FINAL TIMELINE\s*&\s*RUNTIME VERIFICATION\b/i.test(line))break;
  if(!cur)continue;
+ if(/^SCENE\s*:\s*\d+\s*$/i.test(line))continue;
+ if(/^(?:DIALOGUE|ACTION|CAMERA|CONTINUITY|PROPS?|EXPRESSIONS?|CHARACTER LOG)\s+RULES\s*:/i.test(line)){section='';continue}
  let m;
  if((m=line.match(/^TITLE\s*:\s*(.*)$/i))){if(m[1])cur.title=m[1].trim();continue}
  if(/^(?:SCENE ID|TIMELINE|PROJECT|EPISODE|SERIES|ASPECT RATIO|VISUAL STYLE|TOTAL SCENES|TOTAL RUNTIME|SCENE DURATION)\s*:/i.test(line))continue;

@@ -69,6 +69,11 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             await page.goto('http://127.0.0.1:4173/index.html');
             await page.waitForTimeout(500);
+            // This project is intentionally text-to-video: image-reference upload is not required.
+            const fileInputs=await page.locator('input[type="file"]').evaluateAll(nodes=>nodes.map(n=>({id:n.id,accept:n.accept})));
+            if(fileInputs.some(x=>x.id!=='backupFile'||(x.accept&& !x.accept.includes('json')))) throw new Error('Unexpected image/reference upload control found in text-only workflow');
+            if(await page.locator('#backupFile').count()!==1) throw new Error('JSON backup/restore input missing');
+            console.log('PASS: TEXT-TO-VIDEO ONLY — no character reference image upload; JSON backup input remains available');
             if(!(await page.locator('body').evaluate(e=>e.classList.contains('mode-unselected')))) throw new Error('Workspace was visible before a mode was selected');
             if(await page.locator('#storyView').evaluate(e=>getComputedStyle(e).display!=='none')) throw new Error('Story options were not hidden before mode selection');
             await page.locator('#episodeSelect').selectOption('mode:episode');
@@ -87,7 +92,7 @@ jobs:
             if(!masterIntegrity.unique) throw new Error('Canonical Character/Voice/Location IDs are not unique');
             if(masterIntegrity.broken.length) throw new Error('Broken Character-to-Voice references: '+masterIntegrity.broken.join(', '));
             for(const id of ['CHAR-001','CHAR-002','CHAR-003','CHAR-004','CHAR-005','CHAR-006','CHAR-007','CHAR-008','CHAR-009']) if(!masterIntegrity.charIds.includes(id)) throw new Error('Missing permanent Character reference '+id);
-            console.log('PASS: CHARACTER REFERENCE INTEGRITY — permanent core IDs are unique and all assigned Voice IDs resolve');
+            console.log('PASS: TEXT-ONLY CHARACTER IDENTITY INTEGRITY — permanent core IDs are unique and all assigned Voice IDs resolve');
 
             // The app intentionally uses read-only textareas populated by its PASTE buttons.
             await page.locator('#storyBox summary').click();

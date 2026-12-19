@@ -198,7 +198,7 @@ jobs:
               name:'invalid-animalverse-backup.json',mimeType:'application/json',
               buffer:Buffer.from(JSON.stringify({episodes:'not-an-array'}))
             });
-            await page.waitForFunction(()=>document.querySelector('#toast')?.innerText().includes('Restore failed'));
+            await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('Restore failed'));
             const afterInvalidRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
             if(afterInvalidRestore!==beforeInvalidRestore) throw new Error('Invalid backup changed the existing workspace data');
 

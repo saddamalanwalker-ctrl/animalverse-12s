@@ -92,6 +92,8 @@ jobs:
             if(!sceneCommandClip.includes('may remain visible')||!sceneCommandClip.includes('not depict it as missing')) throw new Error('Prop-state semantics were changed incorrectly');
             if(sceneCommandClip.includes('SARA BHABI addresses')||sceneCommandClip.includes('natural Bangladesh Bengali')) throw new Error('Unrelated family or language rule leaked into a generic story');
             console.log('PASS: EPISODE COPY COMMAND — generated scene command includes parsed story breakdown fields');
+            await page.locator('#storyTab').click();
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#copyStarter').click();
             const episodeStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!episodeStarterClip.trim()||!episodeStarterClip.toUpperCase().includes('EPISODE')) throw new Error('Episode COPY STARTER did not generate an episode starter command');

@@ -455,6 +455,32 @@ jobs:
             if(!restoredRoundTrip.episodes.some(x=>x.id==='integrity-episode'&&x.story==='EPISODE DATA ONLY')||
                !restoredRoundTrip.viralShorts.some(x=>x.id==='integrity-viral'&&x.story==='VIRAL DATA ONLY')) throw new Error('Backup restore did not preserve both modes');
             console.log('PASS: FULL BACKUP / RESTORE — exported JSON parsed and restored with Episode and Viral records intact');
+
+            // Responsive mobile viewport: check overflow, workspace visibility and mode switching.
+            const mobile=await browser.newPage({viewport:{width:390,height:844}});
+            const mobileErrors=[];
+            mobile.on('pageerror',e=>mobileErrors.push(e.message));
+            await mobile.goto('http://127.0.0.1:4173/index.html');
+            await mobile.locator('#episodeSelect').selectOption('mode:episode');
+            await mobile.waitForFunction(()=>!document.body.classList.contains('mode-unselected'));
+            const mobileEpisode=await mobile.evaluate(()=>{
+              const wrap=document.querySelector('.wrap');
+              return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+                wrapWidth:wrap?.getBoundingClientRect().width,storyTab:getComputedStyle(document.querySelector('#storyTab')).display,
+                scenesTab:getComputedStyle(document.querySelector('#scenesTab')).display,
+                copyStarter:getComputedStyle(document.querySelector('#copyStarter')).display};
+            });
+            if(mobileEpisode.documentWidth>mobileEpisode.viewport+2||mobileEpisode.bodyWidth>mobileEpisode.viewport+2) throw new Error('Mobile Episode layout has horizontal overflow: '+JSON.stringify(mobileEpisode));
+            if(mobileEpisode.storyTab==='none'||mobileEpisode.scenesTab==='none'||mobileEpisode.copyStarter==='none') throw new Error('Mobile Episode primary controls are hidden: '+JSON.stringify(mobileEpisode));
+            await mobile.locator('#episodeSelect').selectOption('mode:viral');
+            await mobile.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').activeMode==='viral');
+            const mobileViral=await mobile.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,
+              storyTab:getComputedStyle(document.querySelector('#storyTab')).display,scenesTab:getComputedStyle(document.querySelector('#scenesTab')).display}));
+            if(mobileViral.documentWidth>mobileViral.viewport+2||mobileViral.bodyWidth>mobileViral.viewport+2) throw new Error('Mobile Viral layout has horizontal overflow: '+JSON.stringify(mobileViral));
+            if(mobileViral.storyTab==='none'||mobileViral.scenesTab==='none') throw new Error('Mobile Viral primary tabs are hidden: '+JSON.stringify(mobileViral));
+            if(mobileErrors.length) throw new Error('Mobile viewport JavaScript errors: '+mobileErrors.join(' | '));
+            console.log('PASS: MOBILE RESPONSIVE LAYOUT — 390px Episode and Viral modes show primary controls without horizontal overflow');
+            await mobile.close();
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           JS

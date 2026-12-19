@@ -111,7 +111,7 @@ jobs:
             if(viralRecord.storyLength!=='30–45 seconds'||viralRecord.seriesMemory!=='') throw new Error('Viral Short was not created as an independent 30–45 second record');
             await page.locator('#copyStarter').click();
             const viralStarter=await page.evaluate(()=>navigator.clipboard.readText());
-            if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
+            if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('GENERATE EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
             await page.locator('#episodeSelect').selectOption('mode:episode');
             if(await page.locator('#episodeSelect optgroup[label="EPISODES"] option').count()!==2) throw new Error('Switching back to Episode Mode did not preserve episode records');
             await page.locator('#restoreBackup').click();

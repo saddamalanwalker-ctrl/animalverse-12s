@@ -78,6 +78,28 @@ jobs:
 
             await page.locator('#buildScenes').click();
             if(await page.locator('#sceneList .scene-item').count()!==1) throw new Error('BUILD button failed');
+            // Universal scene parser and prompt rules: props, expressions, semantic prop state, and story-neutral language/address.
+            const universalCheck=await page.evaluate(()=>{
+              const parsed=parseBreakdown([
+                'SCENE 01 — Generic Test',
+                'ACTION: A rabbit enters a quiet library.',
+                'PROPS: The silver key is not yet shown as missing.',
+                'The key remains on the oak desk.',
+                'EXPRESSIONS: The rabbit looks curious, not frightened.',
+                'DIALOGUE: No dialogue.',
+                'CAMERA: Wide shot.'
+              ].join('\\n'));
+              const scene=parsed[0]||{};
+              const propRule=clarifyPropState(scene.props||'');
+              const command=sceneCommand({title:'Generic Test',action:'A rabbit enters a quiet library.',props:scene.props,expressions:scene.expressions,dialogue:'No dialogue.'});
+              return {props:scene.props,expressions:scene.expressions,propRule,command};
+            });
+            if(!universalCheck.props.includes('silver key')||!universalCheck.props.includes('oak desk')) throw new Error('Universal parser lost multi-line PROP state');
+            if(!universalCheck.expressions.includes('curious')) throw new Error('Universal parser lost EXPRESSIONS section');
+            if(!universalCheck.propRule.includes('may remain visible')||!universalCheck.propRule.includes('not depict it as missing')) throw new Error('Prop-state semantics were changed incorrectly');
+            if(universalCheck.command.includes('SARA BHABI addresses')||universalCheck.command.includes('natural Bangladesh Bengali')) throw new Error('Unrelated family or language rule leaked into a generic story');
+            if(!universalCheck.command.includes('PROPS, OBJECTS AND STATE')||!universalCheck.command.includes('EXPRESSIONS AND EMOTIONAL PERFORMANCE')) throw new Error('Scene prompt omitted parsed prop or expression fields');
+
             await page.locator('#scenesTab').click();
             if(!(await page.locator('#scenesView').evaluate(e=>e.classList.contains('active')))) throw new Error('SCENES tab failed');
             await page.locator('#storyTab').click();

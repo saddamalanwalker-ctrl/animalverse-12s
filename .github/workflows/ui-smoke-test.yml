@@ -333,7 +333,7 @@ jobs:
             await page.waitForFunction(()=>document.querySelector('#ratioSelect')?.value==='16:9'&&document.querySelector('#durationSelect')?.value==='15');
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='10';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='15';
             });
 
             // Auto-save must retain story and breakdown after a fresh page load.

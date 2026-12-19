@@ -148,9 +148,9 @@ jobs:
 
             // Explicit Viral Shorts tests: story paste, breakdown command, generated breakdown paste,
             // scene build, scene command and final video-prompt clipboard.
-            await page.evaluate(()=>navigator.clipboard.writeText('A standalone short: a rabbit finds a silver key in a quiet library and returns it to its owner.'));
+            await page.evaluate(t=>navigator.clipboard.writeText(t),approvedStory);
             await page.locator('#pasteStory').click();
-            await page.waitForFunction(()=>document.querySelector('#storyInput').value.includes('standalone short'));
+            await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
             await page.locator('#copyBreakdown').click();
             const viralBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralBreakdownCommandClip.includes('VIRAL SHORT SCENE BREAKDOWN COMMAND')||!viralBreakdownCommandClip.includes('NO EPISODE CONTINUITY')||viralBreakdownCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY BREAKDOWN did not generate standalone instructions');

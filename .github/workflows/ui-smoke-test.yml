@@ -598,6 +598,8 @@ jobs:
               'CAMERA: Static medium shot.',
               'CONTINUITY: Keep the room unchanged.'
             ].join('\\n');
+            await qa.locator('#storyTab').click();
+            await qa.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await qa.evaluate(t=>navigator.clipboard.writeText(t),invalidReferenceBreakdown);
             await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,invalidReferenceBreakdown);

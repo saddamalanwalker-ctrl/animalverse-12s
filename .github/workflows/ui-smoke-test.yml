@@ -287,6 +287,8 @@ jobs:
             if(!(await page.locator('#toast').innerText()).includes('Viral Shorts need exactly 2 scenes (30s) or 3 scenes (45s)')) throw new Error('Viral Shorts accepted an invalid one-scene runtime');
             if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Rejected one-scene Viral breakdown overwrote the previous valid 45-second scene build');
             console.log('PASS: VIRAL RUNTIME VALIDATION — 30 seconds uses 2 scenes, 45 seconds uses 3 scenes, invalid one-scene short is blocked');
+            await page.locator('#scenesTab').click();
+            await page.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             const viralVideoPrompt='VIRAL SHORT VIDEO PROMPT TEST — cinematic photorealistic rabbit returns the silver key, no text or watermark.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),viralVideoPrompt);
             await page.locator('#pasteVideo').click();

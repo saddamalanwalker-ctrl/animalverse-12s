@@ -3,6 +3,7 @@ package com.saddamhosen.animalverse
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -12,6 +13,7 @@ import android.view.Gravity
 import android.view.View
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -22,6 +24,72 @@ import android.widget.ProgressBar
 import android.widget.Toast
 
 class MainActivity : Activity() {
+    private val trustedHosts = setOf(
+        "animalverse-studio.saddamhosen7k.workers.dev",
+        "saddamhosen7k.github.io"
+    )
+
+    private fun isTrustedPage(url: String?): Boolean {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
+        return uri.scheme == "https" && uri.host?.lowercase() in trustedHosts
+    }
+
+    /**
+     * Exposes plain-text clipboard reading only to the trusted AnimalVerse website.
+     * The website calls this synchronously from its existing PASTE button click.
+     */
+    inner class AnimalVerseClipboardBridge {
+        @JavascriptInterface
+        fun readText(): String {
+            if (!isTrustedPage(webView.url)) return ""
+            return try {
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                if (!clipboard.hasPrimaryClip()) return ""
+                val clip = clipboard.primaryClip ?: return ""
+                if (clip.itemCount == 0) return ""
+                clip.getItemAt(0).text?.toString().orEmpty()
+            } catch (_: SecurityException) {
+                ""
+            } catch (_: Exception) {
+                ""
+            }
+        }
+    }
+
+    private fun installClipboardBridge() {
+        if (!isTrustedPage(webView.url)) {
+            webView.removeJavascriptInterface("AnimalVerseClipboard")
+            return
+        }
+
+        webView.addJavascriptInterface(AnimalVerseClipboardBridge(), "AnimalVerseClipboard")
+        webView.evaluateJavascript(
+            """
+            (function () {
+              try {
+                if (!window.AnimalVerseClipboard) return;
+                var clipboard = navigator.clipboard;
+                if (!clipboard) {
+                  Object.defineProperty(navigator, 'clipboard', {
+                    configurable: true,
+                    value: {}
+                  });
+                  clipboard = navigator.clipboard;
+                }
+                Object.defineProperty(clipboard, 'readText', {
+                  configurable: true,
+                  value: function () {
+                    return Promise.resolve(window.AnimalVerseClipboard.readText() || '');
+                  }
+                });
+              } catch (e) {
+                console.warn('Native clipboard bridge could not be installed.', e);
+              }
+            })();
+            """.trimIndent(),
+            null
+        )
+    }
     private lateinit var webView: WebView
     private lateinit var progress: ProgressBar
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -62,6 +130,16 @@ class MainActivity : Activity() {
         }
 
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                view?.removeJavascriptInterface("AnimalVerseClipboard")
+                super.onPageStarted(view, url, favicon)
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (view === webView && isTrustedPage(url)) installClipboardBridge()
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                 val uri = request?.url ?: return false
                 val host = uri.host?.lowercase().orEmpty()

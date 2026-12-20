@@ -642,6 +642,7 @@ const speciesLock=r.characters.map(x=>x.name+' = '+x.species+' ('+x.id+')').join
 const voices=r.voices.map(x=>x.id+' | '+x.name+' | '+x.description).join('\n');
 const places=r.locations.map(x=>x.id+' | '+x.name+' | '+x.description).join('\n');
 const sceneSource=[s.characterLog,s.action,s.props,s.expressions,s.story,s.dialogue,s.camera,s.continuity].filter(Boolean).join('\n');
+const hasDialogue=!!String(s.dialogue||'').trim()&&!/^(?:NONE|SILENT SCENE\b)/i.test(String(s.dialogue||'').trim());
 const unresolvedLocation=(s.locationId||s.location||'');
 return [
 'ANIMALVERSE STUDIO — ONE SCENE VIDEO PROMPT COMMAND',
@@ -687,7 +688,7 @@ s.notes||'No additional scene notes. Follow the approved story and scene breakdo
 s.dialogue||'SILENT SCENE. No speech, narration or invented dialogue.',
 '',
 'SPEAKER VISIBILITY & LIP-SYNC LOCK',
-String(s.dialogue||'').trim() ? 'Whenever a named character speaks on camera, frame the actual speaker in a clear medium close-up or close-up at a frontal or gentle three-quarter angle. Keep the mouth, jaw and face unobstructed, evenly lit and visible throughout the exact spoken words. Avoid fast head turns, profile-only framing, wide shots, hands or props crossing the mouth, or camera movement that hides lip motion during dialogue. Only the assigned speaker moves their mouth; listening characters keep lips still and react naturally. For multiple speakers, hand the speaking turn to one character at a time; use a simple motivated cut or reaction shot only between lines. Never overlap dialogue. If the speaker is intentionally off-screen, label them OFF-SCREEN VOICE and do not animate another character’s mouth.' : 'SILENT SCENE: no speech or vocalization; keep every character’s mouth still and do not invent speaking gestures.',
+hasDialogue ? 'Whenever a named character speaks on camera, frame the actual speaker in a clear medium close-up or close-up at a frontal or gentle three-quarter angle. Keep the mouth, jaw and face unobstructed, evenly lit and visible throughout the exact spoken words. Avoid fast head turns, profile-only framing, wide shots, hands or props crossing the mouth, or camera movement that hides lip motion during dialogue. Only the assigned speaker moves their mouth; listening characters keep lips still and react naturally. For multiple speakers, hand the speaking turn to one character at a time; use a simple motivated cut or reaction shot only between lines. Never overlap dialogue. If the speaker is intentionally off-screen, label them OFF-SCREEN VOICE and do not animate another character’s mouth.' : 'SILENT SCENE: no speech or vocalization; keep every character’s mouth still and do not invent speaking gestures.',
 'PIXVERSE MODEL-AWARE SPEECH TIMING',
 'Keep each spoken line short enough for clear natural delivery, and leave a visible reaction beat after important dialogue. When PixVerse V7 is selected and available, use simple timestamp cues for the speaking shot, exact dialogue, pauses, reaction and sound beats; timestamps guide pacing but do not guarantee frame-accurate execution. When using V6 or an earlier model, describe the sequence in plain chronological order and do not assume V7-only timing controls.',
 'CAMERA',

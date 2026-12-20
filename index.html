@@ -637,7 +637,7 @@ const finish=()=>{
 for(let raw of lines){
  const line=raw.trim();
  if(/^\x60{3}/.test(line))continue;
- let heading=line.normalize('NFKC').replace(/[\u200b-\u200d\uFEFF]/g,'').replace(/[\u00a0\u2000-\u200b\u202f\u205f\u3000]/g,' ').replace(/^\*\*|\*\*$/g,'').trim();let h=heading.match(/^(?:#{1,4}\s*)?SCENE\s*0*(\d+)(?:\s*(?:[:：—–-]\s*)?(.*))?$/i);
+ let heading=line.normalize('NFKC').replace(/[\u200b-\u200d\uFEFF]/g,'').replace(/[\u00a0\u2000-\u200b\u202f\u205f\u3000]/g,' ').replace(/^\*\*|\*\*$/g,'').trim();let h=heading.match(/^(?:#{1,4}\s*)?SCENE\s*0*(\d+)\s*(?:[:：—–-]\s*)(?!\d{1,2}:\d{2}\b|=)(.+)$/i);
  if(h){finish();cur={number:+h[1],title:(h[2]||'').trim()||'Scene '+h[1],story:'',action:'',props:'',expressions:'',notes:'',dialogue:'',camera:'',continuity:'',characterLog:'',characterIds:[],voiceIds:[],locationIds:[]};section='action';continue}
  if(/^FINAL TIMELINE\s*&\s*RUNTIME VERIFICATION\b/i.test(line))break;
  if(!cur)continue;

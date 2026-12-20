@@ -91,9 +91,9 @@ jobs:
             });
             if(!masterIntegrity.unique) throw new Error('Canonical Character/Voice/Location IDs are not unique');
             if(masterIntegrity.broken.length) throw new Error('Broken Character-to-Voice references: '+masterIntegrity.broken.join(', '));
-            for(const id of ['CHAR-001','CHAR-002','CHAR-003','CHAR-004','CHAR-005','CHAR-006','CHAR-008','CHAR-009']) if(!masterIntegrity.charIds.includes(id)) throw new Error('Missing permanent Character reference '+id);
+            for(const id of ['CHAR-001','CHAR-002','CHAR-003','CHAR-004','CHAR-005','CHAR-006','CHAR-007','CHAR-008','CHAR-009']) if(!masterIntegrity.charIds.includes(id)) throw new Error('Missing permanent Character reference '+id);
             if(!masterIntegrity.charNames.includes('ZUBI')||masterIntegrity.charNames.includes('ZORO')||masterIntegrity.voiceNames.some(n=>n.includes('ZORO'))) throw new Error('Family library must contain ZUBI and must not contain ZORO');
-            console.log('PASS: TEXT-ONLY CHARACTER IDENTITY INTEGRITY — eight permanent core IDs are unique, ZUBI is retained, ZORO is removed, and assigned Voice IDs resolve');
+            console.log('PASS: TEXT-ONLY CHARACTER IDENTITY INTEGRITY — nine permanent core IDs are unique, ZUBI is retained, ZORO is removed, and assigned Voice IDs resolve');
 
             // The app intentionally uses read-only textareas populated by its PASTE buttons.
             await page.locator('#storyBox summary').click();
@@ -427,8 +427,8 @@ jobs:
             if(!masterLogText.includes('MASTER LOCKS: READ ONLY · REFERENCE IMAGES: EDITABLE')) throw new Error('Master Log image editing notice missing');
             if(!masterLogText.includes('SHERU BHAI')||!masterLogText.includes('ZARA')||!masterLogText.includes('ZUBI')||masterLogText.includes('ZORO')) throw new Error('Master Log canonical family structure is incorrect');
             const refInputs=popup.locator('[data-ref-upload]');
-            if(await refInputs.count()!==8) throw new Error('Master Log must expose exactly eight permanent character reference upload controls; found '+await refInputs.count()+'; profile cards '+await popup.locator('.profile').count()+'; first card '+(await popup.locator('.profile').first().innerHTML()).slice(0,900));
-            if(await popup.locator('[data-ref-preview]').count()!==8) throw new Error('Master Log must expose eight clickable character image previews');
+            if(await refInputs.count()!==9) throw new Error('Master Log must expose exactly nine permanent character reference upload controls; found '+await refInputs.count()+'; profile cards '+await popup.locator('.profile').count()+'; first card '+(await popup.locator('.profile').first().innerHTML()).slice(0,900));
+            if(await popup.locator('[data-ref-preview]').count()!==9) throw new Error('Master Log must expose nine clickable character image previews');
             await popup.locator('.profile').first().locator('summary').click();
             const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pS8AAAAASUVORK5CYII=';
             await refInputs.first().setInputFiles({name:'char-001-test.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
@@ -439,7 +439,7 @@ jobs:
             popup.on('dialog',dialog=>dialog.accept());
             await popup.locator('[data-ref-remove="CHAR-001"]').click();
             if(await popup.evaluate(()=>!!JSON.parse(localStorage.getItem('animalverseStudio_premium_v2_character_refs')||'{}')['CHAR-001'])) throw new Error('Character reference image remove action did not clear saved image');
-            console.log('PASS: MASTER LOG — eight character image previews, upload, preview and remove controls verified');
+            console.log('PASS: MASTER LOG — nine character image previews, upload, preview and remove controls verified');
             await popup.close();
 
             await page.evaluate(()=>window.confirm=()=>true);

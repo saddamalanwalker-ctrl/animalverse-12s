@@ -85,12 +85,15 @@ jobs:
               const e=d.episodes?.[0]||{};
               const chars=e.characters||[],voices=e.voices||[],locations=e.locations||[];
               const unique=a=>new Set(a.map(x=>x.id)).size===a.length;
-              return {charIds:chars.map(x=>x.id),charNames:chars.map(x=>x.name),voiceIds:voices.map(x=>x.id),voiceNames:voices.map(x=>x.name),locationIds:locations.map(x=>x.id),
+              return {charIds:chars.map(x=>x.id),charNames:chars.map(x=>x.name),voiceIds:voices.map(x=>x.id),voiceNames:voices.map(x=>x.name),locationIds:locations.map(x=>x.id),charVoiceMap:Object.fromEntries(chars.map(x=>[x.id,x.voiceId])),
                 unique:unique(chars)&&unique(voices)&&unique(locations),
                 broken:chars.filter(c=>c.voiceId&&!voices.some(v=>v.id===c.voiceId)).map(c=>c.id+' -> '+c.voiceId)};
             });
             if(!masterIntegrity.unique) throw new Error('Canonical Character/Voice/Location IDs are not unique');
             if(masterIntegrity.broken.length) throw new Error('Broken Character-to-Voice references: '+masterIntegrity.broken.join(', '));
+            if(masterIntegrity.voiceIds.length!==9) throw new Error('Expected exactly nine permanent Voice profiles');
+            const expectedVoiceMap={'CHAR-001':'VOICE-001','CHAR-002':'VOICE-002','CHAR-003':'VOICE-003','CHAR-004':'VOICE-004','CHAR-005':'VOICE-005','CHAR-006':'VOICE-006','CHAR-007':'VOICE-007','CHAR-008':'VOICE-008','CHAR-009':'VOICE-009'};
+            for(const [charId,voiceId] of Object.entries(expectedVoiceMap)) if(masterIntegrity.charVoiceMap[charId]!==voiceId) throw new Error('Incorrect canonical Voice ID mapping: '+charId+' must use '+voiceId+', got '+masterIntegrity.charVoiceMap[charId]);
             for(const id of ['CHAR-001','CHAR-002','CHAR-003','CHAR-004','CHAR-005','CHAR-006','CHAR-007','CHAR-008','CHAR-009']) if(!masterIntegrity.charIds.includes(id)) throw new Error('Missing permanent Character reference '+id);
             if(!masterIntegrity.charNames.includes('ZUBI')||masterIntegrity.charNames.includes('ZORO')||masterIntegrity.voiceNames.some(n=>n.includes('ZORO'))) throw new Error('Family library must contain ZUBI and must not contain ZORO');
             console.log('PASS: TEXT-ONLY CHARACTER IDENTITY INTEGRITY — nine permanent core IDs are unique, ZUBI is retained, ZORO is removed, and assigned Voice IDs resolve');
@@ -222,26 +225,27 @@ jobs:
             if(!viralBreakdownCommandClip.includes(approvedStory)||!viralBreakdownCommandClip.includes('30–45 seconds')||!viralBreakdownCommandClip.includes('cumulative timeline')) throw new Error('Viral COPY BREAKDOWN missing approved story or runtime/timeline rules');
             for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
             if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
+            for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT','ZAYAN is the young male white-lion cub']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
             console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 30–45s timeline and all required scene fields verified');
                         const viralBreakdown=`SCENE 01 — Find the key
-            CHARACTER IDS: CHAR-001
-            VOICE IDS: VOICE-001
+            CHARACTER IDS: CHAR-001, CHAR-007
+            VOICE IDS: VOICE-001, VOICE-007
             LOCATION ID: LOC-001
             DURATION: exactly 15 seconds
-            CHARACTER LOG: SHERU BHAI, same approved identity.
-            ACTION: SHERU BHAI finds a silver key on the oak desk.
+            CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
+            ACTION: SHERU BHAI and ZAYAN find a silver key on the oak desk.
             PROPS: Silver key; oak desk.
             EXPRESSIONS: Curious and relieved.
             DIALOGUE: SHERU BHAI: চাবিটা পেলাম!
             CAMERA: Medium shot.
             CONTINUITY: Keep the key visible.
             SCENE 02 — Return the key
-            CHARACTER IDS: CHAR-001
-            VOICE IDS: VOICE-001
+            CHARACTER IDS: CHAR-001, CHAR-007
+            VOICE IDS: VOICE-001, VOICE-007
             LOCATION ID: LOC-001
             DURATION: exactly 15 seconds
-            CHARACTER LOG: SHERU BHAI, same approved identity.
-            ACTION: SHERU BHAI returns the silver key to the oak desk.
+            CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
+            ACTION: SHERU BHAI and ZAYAN return the silver key to the oak desk.
             PROPS: Same silver key; same oak desk.
             EXPRESSIONS: Calm and satisfied.
             DIALOGUE: NONE
@@ -258,6 +262,7 @@ jobs:
             await page.locator('#copyVideoCommand').click();
             const viralSceneCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralSceneCommandClip.includes('VIRAL SHORT')||!viralSceneCommandClip.includes('SCENE 01')||viralSceneCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY COMMAND did not produce a standalone viral scene command');
+            for(const required of ['CHAR-007 | ZAYAN','PERMANENT VOICE ID: VOICE-007','ZAYAN — স্থায়ী বাংলা সিনেমাটিক কণ্ঠ','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT']) if(!viralSceneCommandClip.includes(required)) throw new Error('Viral COPY COMMAND did not resolve ZAYAN identity/voice lock: '+required);
             // Viral 45-second validation: exactly three 15-second scenes; reject one-scene shorts.
             const viral45Breakdown=[
               'SCENE 01 — Viral 45s opening','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
@@ -398,18 +403,19 @@ jobs:
             await page.locator('#copyStarter').click();
             const starterClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!starterClip.includes('AnimalVerse')) throw new Error('Copy Starter clipboard content missing');
-            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth']) if(!starterClip.includes(rule)) throw new Error('Episode COPY STARTER missing character-change approval safeguard: '+rule);
+            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','ZAYAN is ZUBI\'s younger brother','ZUBI and ZAYAN are their two children']) if(!starterClip.includes(rule)) throw new Error('Episode COPY STARTER missing canonical ZAYAN/master rule: '+rule);
             console.log('PASS: CHARACTER CHANGE APPROVAL — copied Episode starter carries explicit approval, permanent-ID and retired-ID safeguards');
             // Viral Shorts must carry the same permanent-character change-control policy.
             await page.locator('#episodeSelect').selectOption('mode:viral');
             await page.locator('#copyStarter').click();
             const viralStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
-            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','VIEW-ONLY']) if(!viralStarterClip.includes(rule)) throw new Error('Viral COPY STARTER missing character-change approval safeguard: '+rule);
+            for(const rule of ['obtain explicit user approval','Never alter a permanent ID','Never reuse a retired ID','single source of truth','VIEW-ONLY','The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','ZAYAN is ZUBI\'s younger brother','ZUBI and ZAYAN are their two children']) if(!viralStarterClip.includes(rule)) throw new Error('Viral COPY STARTER missing canonical ZAYAN/master rule: '+rule);
             console.log('PASS: VIRAL CHARACTER CHANGE APPROVAL — copied Viral starter carries explicit approval and permanent-library safeguards');
             await page.locator('#episodeSelect').selectOption('mode:episode');
             await page.locator('#copyBreakdown').click();
             const breakdownClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!breakdownClip.includes('SCENE 01')) throw new Error('Copy Breakdown clipboard content missing');
+            for(const required of ['The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','VOICE ID: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT']) if(!breakdownClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing canonical ZAYAN rule/profile: '+required);
 
             // A new Episode inherits the selected Aspect Ratio; the permanent scene-duration lock remains 15 seconds.
             await page.locator('#ratioSelect').evaluate(el=>{el.value='16:9';el.dispatchEvent(new Event('change',{bubbles:true}))});

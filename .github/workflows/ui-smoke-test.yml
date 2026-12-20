@@ -195,6 +195,8 @@ jobs:
             const downloadPromise=page.waitForEvent('download');
             await page.locator('#downloadBackup').click();
             await downloadPromise;
+            // Set source Episode to landscape first; a new Viral Short must still remain vertical 9:16.
+            await page.locator('#ratioSelect').evaluate(el=>{el.value='16:9';el.dispatchEvent(new Event('change',{bubbles:true}))});
             await page.locator('#episodeSelect').selectOption('mode:viral');
             await page.waitForTimeout(100);
             const viralUiState=await page.evaluate(()=>({mode:JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').activeMode,bodyClass:document.body.className,buttonDisplay:getComputedStyle(document.querySelector('#addEpisode')).display,buttonRect:document.querySelector('#addEpisode').getBoundingClientRect().toJSON(),selectorValue:document.querySelector('#episodeSelect').value}));

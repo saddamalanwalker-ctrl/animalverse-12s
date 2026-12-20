@@ -590,6 +590,13 @@ jobs:
             await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,edgeBreakdown);
             await qa.locator('#buildScenes').click();
+            if(!(await qa.locator('#toast').innerText()).includes('without a valid 15-second DURATION line')) throw new Error('BUILD SCENES did not reject non-15-second durations');
+            if(await qa.locator('#sceneList .scene-item').count()!==0) throw new Error('Invalid-duration breakdown unexpectedly created scenes');
+            const validEdgeBreakdown=edgeBreakdown.replace('DURATION: 99 seconds','DURATION: exactly 15 seconds').replace('DURATION: 1 second','DURATION: exactly 15 seconds');
+            await qa.evaluate(t=>navigator.clipboard.writeText(t),validEdgeBreakdown);
+            await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
+            await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,validEdgeBreakdown);
+            await qa.locator('#buildScenes').click();
             await qa.waitForFunction(()=>document.querySelectorAll('#sceneList .scene-item').length===2);
             const edgeScenes=await qa.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0]?.scenes||[]);
             if(edgeScenes.length!==2) throw new Error('Multi-scene parser did not preserve both numbered scenes');

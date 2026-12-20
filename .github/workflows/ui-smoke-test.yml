@@ -390,7 +390,7 @@ jobs:
             });
 
             // Remaining controls: previous/next scene, prompt limit/counter, and clear buttons.
-            const twoScenes='SCENE 01 — First scene\nACTION: Rabbit enters the library.\nSCENE 02 — Second scene\nACTION: Rabbit picks up the silver key.';
+            const twoScenes='SCENE 01 — First scene\nDURATION: EXACTLY 15 SECONDS\nACTION: Rabbit enters the library.\nSCENE 02 — Second scene\nDURATION: EXACTLY 15 SECONDS\nACTION: Rabbit picks up the silver key.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),twoScenes);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 02'));

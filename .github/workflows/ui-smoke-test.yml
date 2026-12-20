@@ -266,6 +266,9 @@ jobs:
               'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI returns the key and smiles.'
             ].join('\n');
             await page.evaluate(()=>window.confirm=()=>true);
+            await page.locator('#storyTab').click();
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
+            await page.locator('#breakdownBox').evaluate(el=>{el.open=true});
             await page.locator('#clearBreakdown').click();
             await page.evaluate(t=>navigator.clipboard.writeText(t),viral45Breakdown);
             await page.locator('#pasteBreakdown').click();
@@ -273,6 +276,9 @@ jobs:
             await page.locator('#buildScenes').click();
             if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Viral 45-second mode must build exactly three 15-second scenes');
             const invalidViralShort='SCENE 01 — Too short\nDURATION: EXACTLY 15 SECONDS\nACTION: SHERU BHAI stands still.';
+            await page.locator('#storyTab').click();
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
+            await page.locator('#breakdownBox').evaluate(el=>{el.open=true});
             await page.locator('#clearBreakdown').click();
             await page.evaluate(t=>navigator.clipboard.writeText(t),invalidViralShort);
             await page.locator('#pasteBreakdown').click();

@@ -435,6 +435,7 @@ jobs:
             await popup.locator('[data-ref-open="CHAR-001"]').click();
             if(!(await popup.locator('#refViewer').evaluate(e=>e.classList.contains('open')))) throw new Error('Saved character reference image did not open in preview');
             await popup.locator('#refViewerClose').click();
+            popup.on('dialog',dialog=>dialog.accept());
             await popup.locator('[data-ref-remove="CHAR-001"]').click();
             if(await popup.evaluate(()=>!!JSON.parse(localStorage.getItem('animalverseStudio_premium_v2_character_refs')||'{}')['CHAR-001'])) throw new Error('Character reference image remove action did not clear saved image');
             console.log('PASS: MASTER LOG — eight character image previews, upload, preview and remove controls verified');

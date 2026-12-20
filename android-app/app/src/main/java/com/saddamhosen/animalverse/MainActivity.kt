@@ -31,7 +31,7 @@ class MainActivity : Activity() {
 
     private fun isTrustedPage(url: String?): Boolean {
         val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return false
-        return uri.scheme == "https" && uri.host?.lowercase() in trustedHosts
+        return uri.scheme == "https" && (uri.host?.lowercase()?.let { it in trustedHosts } == true)
     }
 
     /**

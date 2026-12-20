@@ -429,6 +429,7 @@ jobs:
             const refInputs=popup.locator('[data-ref-upload]');
             if(await refInputs.count()!==8) throw new Error('Master Log must expose exactly eight permanent character reference upload controls; found '+await refInputs.count()+'; profile cards '+await popup.locator('.profile').count()+'; first card '+(await popup.locator('.profile').first().innerHTML()).slice(0,900));
             if(await popup.locator('[data-ref-preview]').count()!==8) throw new Error('Master Log must expose eight clickable character image previews');
+            await popup.locator('.profile').filter({hasText:'SHERU BHAI'}).locator('summary').click();
             const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pS8AAAAASUVORK5CYII=';
             await refInputs.first().setInputFiles({name:'char-001-test.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
             await popup.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2_character_refs')||'{}');return !!d['CHAR-001']?.dataUrl});

@@ -264,13 +264,13 @@ jobs:
               'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI notices a silver key on the table.',
               'SCENE 03 — Viral 45s payoff','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
               'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI returns the key and smiles.'
-            ].join('\\n');
+            ].join('\n');
             await page.evaluate(t=>navigator.clipboard.writeText(t),viral45Breakdown);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,viral45Breakdown);
             await page.locator('#buildScenes').click();
             if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Viral 45-second mode must build exactly three 15-second scenes');
-            const invalidViralShort='SCENE 01 — Too short\\nDURATION: EXACTLY 15 SECONDS\\nACTION: SHERU BHAI stands still.';
+            const invalidViralShort='SCENE 01 — Too short\nDURATION: EXACTLY 15 SECONDS\nACTION: SHERU BHAI stands still.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),invalidViralShort);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,invalidViralShort);

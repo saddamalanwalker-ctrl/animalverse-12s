@@ -201,7 +201,7 @@ jobs:
             if(viralUiState.bodyClass.includes('mode-unselected')||viralUiState.buttonDisplay==='none') throw new Error('Viral mode did not reveal workspace controls: '+JSON.stringify(viralUiState));
             await page.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.length===1);
             const viralRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.[0]||{});
-            if(viralRecord.storyLength!=='30–45 seconds'||viralRecord.seriesMemory!=='') throw new Error('Viral Short was not created as an independent 30–45 second record');
+            if(viralRecord.storyLength!=='30–45 seconds'||viralRecord.seriesMemory!==''||viralRecord.ratio!=='9:16') throw new Error('Viral Short must be independent, 30–45 seconds and permanently vertical 9:16; got '+JSON.stringify({storyLength:viralRecord.storyLength,seriesMemory:viralRecord.seriesMemory,ratio:viralRecord.ratio}));
             await page.locator('#copyStarter').click();
             const viralStarter=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('GENERATE EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');

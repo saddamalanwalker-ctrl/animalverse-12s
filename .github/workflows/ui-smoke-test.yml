@@ -103,7 +103,7 @@ jobs:
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
 
             await page.locator('#breakdownBox summary').click();
-            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nACTION: A rabbit enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: The rabbit looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.'));
+            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.'));
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
 

@@ -149,7 +149,7 @@ jobs:
             await page.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideoCommand')).display!=='none' && document.querySelector('#copyVideoCommand').getClientRects().length>0);
             await page.locator('#copyVideoCommand').click();
             const lockedSceneCommand=await page.evaluate(()=>navigator.clipboard.readText());
-            for(const required of ['CHAR-001','SHERU BHAI','PERMANENT OUTFIT','VOICE-001','LOC-001','Sunvale Valley — Main Village','9:16','15 seconds','SHERU BHAI: সবাই কেমন আছো?']) {
+            for(const required of ['CHAR-001','SHERU BHAI','PERMANENT OUTFIT','VOICE-001','LOC-001','Sunvale Valley — Main Village','9:16','15 SECONDS','SHERU BHAI: সবাই কেমন আছো?']) {
               if(!lockedSceneCommand.includes(required)) throw new Error('Episode scene command lost permanent lock or scene field: '+required);
             }
             if(lockedSceneCommand.includes('No permanent core character was resolved')||lockedSceneCommand.includes('LOCATION ID NOT RESOLVED')) throw new Error('Episode scene command failed to resolve canonical identity or location locks');

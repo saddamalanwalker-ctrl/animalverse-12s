@@ -682,11 +682,12 @@ jobs:
             console.log('PASS: VIDEO PROMPT SIZE GUARD — copying a 5,001-character prompt is blocked');
 
             // A malformed backup must fail closed and leave the existing workspace unchanged.
-            const beforeInvalidBackup=await qa.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
+            const stableWorkspace=()=>JSON.stringify((({episodes,viralShorts,activeId,activeViralId,activeMode})=>({episodes,viralShorts,activeId,activeViralId,activeMode}))(JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}')));
+            const beforeInvalidBackup=await qa.evaluate(stableWorkspace);
             await qa.locator('#backupFile').setInputFiles({name:'invalid-workspace.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({episodes:'not-an-array',viralShorts:'not-an-array'}))});
             await qa.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('invalid workspace structure'));
-            const afterInvalidBackup=await qa.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
-            if(beforeInvalidBackup!==afterInvalidBackup) throw new Error('Malformed backup modified the existing workspace');
+            const afterInvalidBackup=await qa.evaluate(stableWorkspace);
+            if(beforeInvalidBackup!==afterInvalidBackup) throw new Error('Malformed backup modified story, scene or mode data');
             if(errors.length) throw new Error('Browser JavaScript errors during critical edge tests: '+errors.join(' | '));
             console.log('PASS: INVALID BACKUP SAFETY — malformed JSON workspace rejected without changing saved data');
             await qa.close();

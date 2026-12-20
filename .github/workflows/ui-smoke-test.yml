@@ -590,6 +590,11 @@ jobs:
             if(edgeScenes[0].duration!=='15') throw new Error('Duration upper bound failed; expected 15 seconds, got '+edgeScenes[0].duration);
             if(edgeScenes[1].duration!=='15') throw new Error('Permanent 15-second scene-duration lock failed for Scene 02; expected 15 seconds, got '+edgeScenes[1].duration);
             if(!edgeScenes[0].props.includes('silver key')||!edgeScenes[0].expressions.includes('calm and confident')) throw new Error('Multi-line props or expressions were lost by the parser');
+            // BUILD SCENES populates scene cards, but the Story tab may remain selected.
+            // Explicitly open the Scenes tab before interacting with its hidden editor controls.
+            await qa.locator('#scenesTab').click();
+            await qa.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
+            await qa.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideoCommand')).display!=='none' && document.querySelector('#copyVideoCommand').getClientRects().length>0);
             await qa.locator('#copyVideoCommand').click();
             const edgeCommand=await qa.evaluate(()=>navigator.clipboard.readText());
             for(const required of ['CHAR-001 | SHERU BHAI','VOICE-001','LOC-001','silver key','calm and confident','SHERU BHAI: সবাই ভালো আছো?','DURATION: EXACTLY 15 SECONDS']) if(!edgeCommand.includes(required)) throw new Error('Critical scene command field missing: '+required);

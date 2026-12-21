@@ -447,7 +447,7 @@ jobs:
             await page.evaluate(t=>navigator.clipboard.writeText(t),overLimitPrompt);
             await page.locator('#pasteVideo').click();
             await page.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('PASTE BLOCKED'));
-            if(document.querySelector('#videoPrompt').value.length>5000) throw new Error('PASTE VIDEO accepted a prompt over the 5,000-character hard ceiling');
+            if((await page.locator('#videoPrompt').inputValue()).length>5000) throw new Error('PASTE VIDEO accepted a prompt over the 5,000-character hard ceiling');
             // Manual typing can still exceed the ceiling; the counter must explain the overflow
             // and COPY must refuse it, so users can see and correct the exact length.
             await page.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});

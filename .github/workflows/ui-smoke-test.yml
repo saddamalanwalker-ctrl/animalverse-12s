@@ -236,7 +236,7 @@ jobs:
             ACTION: SHERU BHAI and ZAYAN find a silver key on the oak desk.
             PROPS: Silver key; oak desk.
             EXPRESSIONS: Curious and relieved.
-            DIALOGUE: SHERU BHAI: চাবিটা পেলাম!
+            DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: চাবিটা পেলাম!
             CAMERA: Medium shot.
             CONTINUITY: Keep the key visible.
             SCENE 02 — Return the key
@@ -615,7 +615,7 @@ jobs:
               'ACTION: SHERU BHAI walks along the approved village path and greets the camera.',
               'PROPS: A silver key remains visible on the oak desk and is not missing.',
               'EXPRESSIONS: SHERU BHAI looks calm and confident.',
-              'DIALOGUE: SHERU BHAI: সবাই ভালো আছো?',
+              'DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই ভালো আছো?',
               'CAMERA: Medium eye-level tracking shot.',
               'CONTINUITY: Keep the same identity, outfit, key state and screen direction.',
               'SCENE 02 — Minimum Duration Edge Test',
@@ -666,7 +666,7 @@ jobs:
               'ACTION: An unknown guest enters the approved room.',
               'PROPS: A case marked VOICE-998 is placed on the table.',
               'EXPRESSIONS: Keep CHAR-998 identity details out of frame.',
-              'DIALOGUE: UNKNOWN SPEAKER: এই কথাটি কার?',
+              'DIALOGUE: CHAR-999 | VOICE-999 | UNKNOWN SPEAKER: এই কথাটি কার?',
               'CAMERA: Static medium shot.',
               'CONTINUITY: Keep the room unchanged.'
             ].join('\n');
@@ -675,13 +675,15 @@ jobs:
             await qa.evaluate(t=>navigator.clipboard.writeText(t),invalidReferenceBreakdown);
             await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,invalidReferenceBreakdown);
-            await qa.locator('#buildScenes').click();
-            await qa.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: REVIEW'));
-            const preflightText=await qa.locator('#sceneEditor').innerText();
-            for(const required of ['unrecognized Character ID: CHAR-999','unrecognized Character ID: CHAR-998','unrecognized Voice ID: VOICE-999','unrecognized Voice ID: VOICE-998','unrecognized Location ID: LOC-999','dialogue speaker not matched: UNKNOWN SPEAKER']) {
-              if(!preflightText.includes(required)) throw new Error('Scene preflight did not flag invalid reference: '+required+'; got '+preflightText);
+            const invalidPreflight=await qa.evaluate(()=>sceneReadiness({title:'Invalid Reference Preflight',characterIds:['CHAR-999'],voiceIds:['VOICE-999'],locationIds:['LOC-999'],characterLog:'CHAR-999 UNKNOWN GUEST',action:'An unknown guest enters the approved room.',props:'A case marked VOICE-998 is placed on the table.',expressions:'Keep CHAR-998 identity details out of frame.',dialogue:'CHAR-999 | VOICE-999 | UNKNOWN SPEAKER: এই কথাটি কার?',camera:'Static medium shot.',continuity:'Keep the room unchanged.'}));
+            for(const required of ['unrecognized Character ID: CHAR-999','unrecognized Character ID: CHAR-998','unrecognized Voice ID: VOICE-999','unrecognized Voice ID: VOICE-998','unrecognized Location ID: LOC-999']) {
+              if(!invalidPreflight.warnings.includes(required)) throw new Error('Scene preflight did not flag invalid reference: '+required+'; got '+JSON.stringify(invalidPreflight));
             }
-            console.log('PASS: SCENE REFERENCE PREFLIGHT — unknown Character, Voice, Location IDs and unapproved dialogue speakers are flagged, including IDs in props and expressions');
+            if(!invalidPreflight.blocking.some(x=>x.includes('Unknown dialogue Character ID: CHAR-999'))) throw new Error('Unknown dialogue speaker was not a blocking preflight error: '+JSON.stringify(invalidPreflight));
+            await qa.locator('#buildScenes').click();
+            if(!(await qa.locator('#toast').innerText()).includes('BUILD BLOCKED')) throw new Error('BUILD SCENES did not block an unapproved dialogue speaker');
+            if(await qa.locator('#sceneList .scene-item').count()!==0) throw new Error('Invalid speaker breakdown unexpectedly created scenes');
+            console.log('PASS: SCENE REFERENCE PREFLIGHT — unknown IDs are surfaced and an unapproved dialogue speaker blocks scene creation');
 
             // The app must block copying any manually pasted video prompt over 5,000 characters.
             await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});

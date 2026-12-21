@@ -3,6 +3,8 @@ name: AnimalVerse UI Smoke Test
 on:
   push:
     branches: [main, master, 'feat/**']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -255,7 +257,7 @@ jobs:
             for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
             if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
             for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT','ZAYAN is the young male white-lion cub']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
-            console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 30–36s timeline and all required scene fields verified');
+            console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 24–36s timeline and all required scene fields verified');
                         const viralBreakdown=`SCENE 01 — Find the key
             CHARACTER IDS: CHAR-001, CHAR-007
             VOICE IDS: VOICE-001, VOICE-007

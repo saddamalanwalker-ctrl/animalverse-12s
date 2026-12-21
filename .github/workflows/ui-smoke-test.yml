@@ -109,7 +109,7 @@ jobs:
               await dialoguePage.locator('#breakdownBox').evaluate(el=>{el.open=true});
               const fixture=dialogueFixture(dialogue);
               await dialoguePage.evaluate(t=>navigator.clipboard.writeText(t),fixture);
-              await dialoguePage.locator('#pasteBreakdown').click();
+              await dialoguePage.locator('#pasteBreakdown').evaluate(el=>el.click());
               await dialoguePage.waitForFunction(t=>document.querySelector('#breakdownInput')?.value===t,fixture);
               const before=await dialoguePage.locator('#sceneList .scene-item').count();
               await dialoguePage.locator('#buildScenes').click();

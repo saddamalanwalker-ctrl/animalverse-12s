@@ -91,7 +91,7 @@ jobs:
                 {characters:[],voices:[],locations:[]}
               );
               const fourTurns=bengaliDialogueAudit(
-                {dialogue:Array.from({length:4},()=>'CHAR-001 | VOICE-001 | SHERU BHAI: হ্যালো').join('\\n')},
+                {dialogue:Array.from({length:4},()=>'CHAR-001 | VOICE-001 | SHERU BHAI: হ্যালো').join('\n')},
                 {characters:[],voices:[],locations:[]}
               );
               return {twentyFour:run(24).blocking,twentyFive:run(25).blocking,fourTurns:fourTurns.blocking};

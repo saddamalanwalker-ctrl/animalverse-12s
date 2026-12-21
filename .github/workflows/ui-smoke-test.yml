@@ -462,7 +462,7 @@ jobs:
             const validClearPrompt='VALID CLEAR VIDEO PROMPT — '+('A'.repeat(200));
             await page.evaluate(t=>navigator.clipboard.writeText(t),validClearPrompt);
             await page.locator('#pasteVideo').click();
-            await page.waitForFunction(t=>document.querySelector('#videoPrompt')?.value===t,validClearPrompt);
+            await page.waitForFunction(t=>document.querySelector('#videoPrompt')?.value===t && document.querySelector('#clearVideo')?.hidden===false,validClearPrompt);
             if(await page.locator('#clearVideo').isHidden()) throw new Error('CLEAR VIDEO did not appear after a valid prompt was pasted');
             await page.evaluate(()=>window.confirm=()=>true);
             await page.locator('#clearVideo').click();

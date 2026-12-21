@@ -2,6 +2,10 @@
 
 A static, text-only cinematic animal story and text-to-video prompt production workspace. Every generated scene is permanently fixed at exactly 12 seconds.
 
+## Testing policy
+
+See [TESTING.md](TESTING.md) for the project rules on targeted checks, full Smoke Tests, failure diagnosis, reruns, and confirming GitHub Pages deployment.
+
 ## Publish with GitHub Pages
 
 1. Open **Settings → Pages** in this repository.

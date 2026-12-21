@@ -391,9 +391,9 @@ const knownCharacterIds=new Set((e.characters||[]).map(x=>String(x.id||'').toUpp
 const knownVoiceIds=new Set((e.voices||[]).map(x=>String(x.id||'').toUpperCase()));
 const knownLocationIds=new Set((e.locations||[]).map(x=>String(x.id||'').toUpperCase()));
 return{characterIds:characters.map(c=>c.id),voiceIds:voices.map(v=>v.id),locationIds:locations.map(l=>l.id),characters,voices,locations,unknownCharacterIds:[...ids].filter(x=>!knownCharacterIds.has(x)),unknownVoiceIds:[...voiceIds].filter(x=>!knownVoiceIds.has(x)),unknownLocationIds:[...locationIds].filter(x=>!knownLocationIds.has(x))}
-}function bengaliDialogueAudit(s,r){
+}function isSilentDialogue(value){const d=String(value||'').replace(/\s+/g,' ').trim();return !d||/^(?:NONE|SILENT(?: SCENE)?|NO DIALOGUE|NO SPEECH)[.!?]*$/i.test(d)}function bengaliDialogueAudit(s,r){
 const d=String(s?.dialogue||'').trim(),result={warnings:[],blocking:[]};
-if(!d||/^(?:NONE|SILENT SCENE|NO DIALOGUE\.?)(?:\b|$)/i.test(d))return result;
+if(isSilentDialogue(d))return result;
 const lines=d.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),spoken=[];
 const pattern=/^(CHAR-\d{3}|GUEST-CHAR-E\d+-\d{3})\s*[|/]\s*(VOICE-\d{3}|GUEST-VOICE-E\d+-\d{3})\s*[|/]\s*([^:]{1,80}):\s*(.+)$/i;
 for(let i=0;i<lines.length;i++){
@@ -431,7 +431,7 @@ if(!r.locations.length&&!String(s.location||s.locationId||'').trim())warnings.pu
 for(const id of r.unknownCharacterIds)warnings.push('unrecognized Character ID: '+id);
 for(const id of r.unknownVoiceIds)warnings.push('unrecognized Voice ID: '+id);
 for(const id of r.unknownLocationIds)warnings.push('unrecognized Location ID: '+id);
-if(String(s.dialogue||'').trim()&&!/^(?:NONE|SILENT SCENE|NO DIALOGUE\.?)(?:\b|$)/i.test(String(s.dialogue).trim())){
+if(!isSilentDialogue(s.dialogue)){
  const audit=bengaliDialogueAudit(s,r);warnings.push(...audit.warnings);blocking.push(...audit.blocking);
 }
 if(!String(s.camera||'').trim())warnings.push('camera direction will use default');
@@ -673,7 +673,7 @@ const speciesLock=r.characters.map(x=>x.name+' = '+x.species+' ('+x.id+')').join
 const voices=r.voices.map(x=>x.id+' | '+x.name+' | '+x.description).join('\n');
 const places=r.locations.map(x=>x.id+' | '+x.name+' | '+x.description).join('\n');
 const sceneSource=[s.characterLog,s.action,s.props,s.expressions,s.story,s.dialogue,s.camera,s.continuity].filter(Boolean).join('\n');
-const hasDialogue=!!String(s.dialogue||'').trim()&&!/^(?:NONE|SILENT SCENE\b)/i.test(String(s.dialogue||'').trim());
+const hasDialogue=!isSilentDialogue(s.dialogue);
 const unresolvedLocation=(s.locationId||s.location||'');
 return [
 'ANIMALVERSE STUDIO — ONE SCENE VIDEO PROMPT COMMAND',

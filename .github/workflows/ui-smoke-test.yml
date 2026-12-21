@@ -284,6 +284,7 @@ jobs:
             if(!viralBreakdownCommandClip.includes(approvedStory)||!viralBreakdownCommandClip.includes('24–36 seconds')||!viralBreakdownCommandClip.includes('cumulative timeline')) throw new Error('Viral COPY BREAKDOWN missing approved story or runtime/timeline rules');
             for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
             if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
+            if(!viralBreakdownCommandClip.includes('GUEST-CHAR-SHORT-001')||!viralBreakdownCommandClip.includes('GUEST-VOICE-SHORT-001')||viralBreakdownCommandClip.includes('GUEST-CHAR-E01-001')) throw new Error('Viral COPY BREAKDOWN guest IDs are not short-scoped');
             for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT','ZAYAN is the young male white-lion cub']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
             console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 24–36s timeline and all required scene fields verified');
                         const viralBreakdown=`SCENE 01 — Find the key
@@ -291,11 +292,11 @@ jobs:
             VOICE IDS: VOICE-001, VOICE-007
             LOCATION ID: LOC-001
             DURATION: exactly 12 seconds
-            CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
+            CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit. GUEST-CHAR-SHORT-001 | GUEST VOICE: GUEST-VOICE-SHORT-001 | Guest rabbit, brown fur, blue vest.
             ACTION: SHERU BHAI and ZAYAN find a silver key on the oak desk.
             PROPS: Silver key; oak desk.
             EXPRESSIONS: Curious and relieved.
-            DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: চাবিটা পেলাম!
+            DIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: চাবিটা পেলাম!\nGUEST-CHAR-SHORT-001 | GUEST-VOICE-SHORT-001 | Guest rabbit: এই যে চাবিটা!
             CAMERA: Medium shot.
             CONTINUITY: Keep the key visible.
             SCENE 02 — Return the key

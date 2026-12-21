@@ -472,6 +472,9 @@ const shortRules=MASTER_RULES
  .replace(/GUEST-VOICE-E<short number>-<3-digit sequence>/gi,'GUEST-VOICE-SHORT-<3-digit sequence>')
  .replace(/GUEST-CHAR-E<episode number>-<3-digit sequence>/gi,'GUEST-CHAR-SHORT-<3-digit sequence>')
  .replace(/GUEST-VOICE-E<episode number>-<3-digit sequence>/gi,'GUEST-VOICE-SHORT-<3-digit sequence>');
+// Remove concrete Episode-only ID examples inherited from the shared master rules.
+ .replace(/GUEST-CHAR-E\\d+-\\d{3}/gi,'EPISODE-SCOPED GUEST CHARACTER ID (PROHIBITED IN VIRAL SHORTS)')
+ .replace(/GUEST-VOICE-E\\d+-\\d{3}/gi,'EPISODE-SCOPED GUEST VOICE ID (PROHIBITED IN VIRAL SHORTS)');
 return [
 'ANIMALVERSE STUDIO — VIRAL SHORTS MASTER COMMAND',
 'VERSION: VIRAL SHORTS MASTER 3.1',

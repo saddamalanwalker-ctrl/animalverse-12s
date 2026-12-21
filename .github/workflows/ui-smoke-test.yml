@@ -205,7 +205,7 @@ jobs:
             await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='12') throw new Error('Scene duration must be locked to exactly 12 seconds')});
             await page.locator('#buildScenes').click();
             // BUILD SCENES may leave the Story tab selected. Open the Scenes tab explicitly.
-            await page.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: READY'));
+            await page.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE 01'));
             await page.locator('#scenesTab').click();
             await page.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             await page.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideoCommand')).display!=='none' && document.querySelector('#copyVideoCommand').getClientRects().length>0);

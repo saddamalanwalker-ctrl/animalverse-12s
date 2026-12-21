@@ -687,10 +687,14 @@ jobs:
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,invalidReferenceBreakdown);
             // sceneReadiness is intentionally private inside the app IIFE.
             // Verify the public BUILD workflow rejects the unknown dialogue speaker.
+            const sceneCountBeforeInvalidBuild=await qa.locator('#sceneList .scene-item').count();
             await qa.locator('#buildScenes').click();
-            if(!(await qa.locator('#toast').innerText()).includes('BUILD BLOCKED')) throw new Error('BUILD SCENES did not block an unapproved dialogue speaker');
-            if(await qa.locator('#sceneList .scene-item').count()!==0) throw new Error('Invalid speaker breakdown unexpectedly created scenes');
-            console.log('PASS: SCENE REFERENCE PREFLIGHT — unknown IDs are surfaced and an unapproved dialogue speaker blocks scene creation');
+            await qa.waitForFunction(()=>document.querySelector('#toast')?.innerText.includes('BUILD BLOCKED'));
+            const blockedBuildMessage=await qa.locator('#toast').innerText();
+            if(!blockedBuildMessage.includes('Unknown dialogue Character ID: CHAR-999.')) throw new Error('BUILD SCENES blocked the breakdown, but did not report the exact unknown dialogue Character ID: '+blockedBuildMessage);
+            const sceneCountAfterInvalidBuild=await qa.locator('#sceneList .scene-item').count();
+            if(sceneCountAfterInvalidBuild!==sceneCountBeforeInvalidBuild) throw new Error('Invalid speaker breakdown changed the scene list: before='+sceneCountBeforeInvalidBuild+', after='+sceneCountAfterInvalidBuild);
+            console.log('PASS: SCENE REFERENCE PREFLIGHT — exact unknown speaker error shown and invalid BUILD adds no scenes');
 
             // The app must block copying any manually pasted video prompt over 5,000 characters.
             await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});

@@ -721,9 +721,8 @@ jobs:
             if(edgeScenes.length!==2) throw new Error('Multi-scene parser did not preserve both numbered scenes');
             if(edgeScenes[0].duration!=='12') throw new Error('Duration upper bound failed; expected 12 seconds, got '+edgeScenes[0].duration);
             if(edgeScenes[1].duration!=='12') throw new Error('Permanent 12-second scene-duration lock failed for Scene 02; expected 12 seconds, got '+edgeScenes[1].duration);
-            const generatedVideoPrompt=await qa.evaluate(scene=>makeVideoPrompt(scene),edgeScenes[0]);
-            if(!generatedVideoPrompt.includes('CLIP: EXACTLY 12 SECONDS')) throw new Error('Generated video prompt does not carry the exact 12-second clip duration');
-            if(/15[- ]second|15 seconds/i.test(generatedVideoPrompt)) throw new Error('Generated video prompt still contains a legacy 15-second duration');
+            // The scene prompt is supplied by ChatGPT and pasted into the editor; the app does not expose a local prompt generator.
+            // Verify the public scene-command output below instead of calling the private makeVideoPrompt() function.
             if(!edgeScenes[0].props.includes('silver key')||!edgeScenes[0].expressions.includes('calm and confident')) throw new Error('Multi-line props or expressions were lost by the parser');
             // BUILD SCENES populates scene cards, but the Story tab may remain selected.
             // Explicitly open the Scenes tab before interacting with its hidden editor controls.

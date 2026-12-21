@@ -123,7 +123,7 @@ jobs:
                 if(!message.includes('1 scenes created')||after!==1) throw new Error(label+' dialogue should be accepted by the 12-second validator: '+message);
               }
             };
-            await runDialogueBuild('24-word',Array(24).fill('হ্যালো').join(' '),'');
+            await runDialogueBuild('24-word','CHAR-001 | VOICE-001 | SHERU BHAI: '+Array(24).fill('হ্যালো').join(' '),'');
             await runDialogueBuild('25-word','CHAR-001 | VOICE-001 | SHERU BHAI: '+Array(25).fill('হ্যালো').join(' '),'maximum is 24 for one 12-second clip');
             await runDialogueBuild('four-turn',Array(4).fill('CHAR-001 | VOICE-001 | SHERU BHAI: হ্যালো').join('\n'),'maximum is 3 speaker turns in one 12-second clip');
             await dialogueContext.close();

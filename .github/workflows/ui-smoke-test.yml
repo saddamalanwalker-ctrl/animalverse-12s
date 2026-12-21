@@ -45,6 +45,10 @@ jobs:
           for rule in retired_rules:
             assert rule not in s, f'Legacy 15-second rule remains in app source: {rule}'
           print('12-second fixed-duration audit: PASS — state, dialogue limits, scene validation, scene command and video-prompt duration are locked to 12 seconds')
+          silent_detection_rules = ['function isSilentDialogue(value)', 'SILENT(?: SCENE)?', 'NO DIALOGUE|NO SPEECH', 'if(isSilentDialogue(d))return result;', 'if(!isSilentDialogue(s.dialogue)){', 'const hasDialogue=!isSilentDialogue(s.dialogue);']
+          for rule in silent_detection_rules:
+            assert rule in s, f'Silent dialogue detection regression: missing {rule}'
+          print('Silent dialogue detection: PASS — NONE, SILENT, SILENT SCENE, NO DIALOGUE and NO SPEECH share one normalized detector across audit, readiness and scene prompt generation')
           scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline script found'
           open('/tmp/app.js','w',encoding='utf-8').write('\n'.join(scripts))

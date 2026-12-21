@@ -458,6 +458,12 @@ jobs:
             if(!overLimitCountClip.includes('5,001 CHARS')||!overLimitCountClip.includes('1 OVER LIMIT')) throw new Error('Over-limit count copy button copied incorrect text');
             await page.locator('#copyVideo').click();
             if(!(await page.locator('#toast').innerText()).includes('COPY BLOCKED')) throw new Error('COPY VIDEO PROMPT did not block prompts over 5,000 characters');
+            // Use the real PASTE flow to reveal CLEAR VIDEO before testing the clear action.
+            const validClearPrompt='VALID CLEAR VIDEO PROMPT — '+('A'.repeat(200));
+            await page.evaluate(t=>navigator.clipboard.writeText(t),validClearPrompt);
+            await page.locator('#pasteVideo').click();
+            await page.waitForFunction(t=>document.querySelector('#videoPrompt')?.value===t,validClearPrompt);
+            if(await page.locator('#clearVideo').isHidden()) throw new Error('CLEAR VIDEO did not appear after a valid prompt was pasted');
             await page.evaluate(()=>window.confirm=()=>true);
             await page.locator('#clearVideo').click();
             if(await page.locator('#videoPrompt').inputValue()!=='') throw new Error('CLEAR VIDEO did not empty the prompt');

@@ -85,21 +85,49 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             await page.goto('http://127.0.0.1:4173/index.html');
             await page.waitForTimeout(500);
-            const dialogueAudit=await page.evaluate(()=>{
-              const run=n=>bengaliDialogueAudit(
-                {dialogue:'CHAR-001 | VOICE-001 | SHERU BHAI: '+Array.from({length:n},()=>'হ্যালো').join(' ')},
-                {characters:[],voices:[],locations:[]}
-              );
-              const fourTurns=bengaliDialogueAudit(
-                {dialogue:Array.from({length:4},()=>'CHAR-001 | VOICE-001 | SHERU BHAI: হ্যালো').join('\n')},
-                {characters:[],voices:[],locations:[]}
-              );
-              return {twentyFour:run(24).blocking,twentyFive:run(25).blocking,fourTurns:fourTurns.blocking};
-            });
-            if(dialogueAudit.twentyFour.some(x=>x.includes('maximum is 24'))) throw new Error('12-second dialogue audit blocked a 24-word exchange');
-            if(!dialogueAudit.twentyFive.some(x=>x.includes('maximum is 24'))) throw new Error('12-second dialogue audit failed to block 25 Bengali words');
-            if(!dialogueAudit.fourTurns.some(x=>x.includes('maximum is 3 speaker turns'))) throw new Error('12-second dialogue audit failed to cap speaker turns at 3');
-            console.log('PASS: DIALOGUE TIMING — 24-word limit, 25-word block and 3-turn cap verified');
+            // Test dialogue limits through the public BUILD SCENES workflow.
+            // bengaliDialogueAudit is intentionally private inside the app IIFE.
+            const dialogueContext=await browser.newContext();
+            await dialogueContext.grantPermissions(['clipboard-read','clipboard-write']);
+            const dialoguePage=await dialogueContext.newPage();
+            await dialoguePage.goto('http://127.0.0.1:4173/index.html');
+            await dialoguePage.locator('#episodeSelect').selectOption('mode:episode');
+            await dialoguePage.locator('#breakdownBox').evaluate(el=>{el.open=true});
+            const dialogueFixture=dialogue=>[
+              'SCENE 01 — Dialogue timing test',
+              'CHARACTER IDS: CHAR-001',
+              'VOICE IDS: VOICE-001',
+              'LOCATION ID: LOC-001',
+              'DURATION: EXACTLY 12 SECONDS',
+              'ACTION: SHERU BHAI greets the camera on the village path.',
+              'DIALOGUE: '+dialogue,
+              'CAMERA: Static medium shot.',
+              'CONTINUITY: Keep the same identity and location.'
+            ].join('\n');
+            const runDialogueBuild=async(label,dialogue,expectedFailure)=>{
+              await dialoguePage.locator('#storyTab').click();
+              await dialoguePage.locator('#breakdownBox').evaluate(el=>{el.open=true});
+              const fixture=dialogueFixture(dialogue);
+              await dialoguePage.evaluate(t=>navigator.clipboard.writeText(t),fixture);
+              await dialoguePage.locator('#pasteBreakdown').click();
+              await dialoguePage.waitForFunction(t=>document.querySelector('#breakdownInput')?.value===t,fixture);
+              const before=await dialoguePage.locator('#sceneList .scene-item').count();
+              await dialoguePage.locator('#buildScenes').click();
+              await dialoguePage.waitForFunction(()=>{const t=document.querySelector('#toast')?.innerText||'';return t.includes('scenes created')||t.includes('BUILD BLOCKED')});
+              const message=await dialoguePage.locator('#toast').innerText();
+              const after=await dialoguePage.locator('#sceneList .scene-item').count();
+              if(expectedFailure){
+                if(!message.includes(expectedFailure)) throw new Error(label+' dialogue was not blocked correctly: '+message);
+                if(after!==before) throw new Error(label+' blocked dialogue changed the existing scene list');
+              }else{
+                if(!message.includes('1 scenes created')||after!==1) throw new Error(label+' dialogue should be accepted by the 12-second validator: '+message);
+              }
+            };
+            await runDialogueBuild('24-word',Array(24).fill('হ্যালো').join(' '),'');
+            await runDialogueBuild('25-word','CHAR-001 | VOICE-001 | SHERU BHAI: '+Array(25).fill('হ্যালো').join(' '),'maximum is 24 for one 12-second clip');
+            await runDialogueBuild('four-turn',Array(4).fill('CHAR-001 | VOICE-001 | SHERU BHAI: হ্যালো').join('\n'),'maximum is 3 speaker turns in one 12-second clip');
+            await dialogueContext.close();
+            console.log('PASS: DIALOGUE TIMING — 24-word exchange accepted; 25 words and 4 speaker turns blocked');
             // Video commands remain text-to-video; reference-image management is isolated to the Master Log popup.
             const fileInputs=await page.locator('input[type="file"]').evaluateAll(nodes=>nodes.map(n=>({id:n.id,accept:n.accept})));
             if(fileInputs.some(x=>x.id!=='backupFile'||(x.accept&& !x.accept.includes('json')))) throw new Error('Unexpected image/reference upload control found in text-only workflow');

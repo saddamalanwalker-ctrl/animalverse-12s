@@ -466,11 +466,15 @@ const locations=e.locations.map(l=>l.id+' | '+l.name+' | LOCKED ENVIRONMENT: '+l
 const shortRules=MASTER_RULES
  .replace(/episode-scoped/gi,'short-scoped')
  .replace(/episode number/gi,'short number')
- .replace(/GUEST-CHAR-E<episode number>-<3-digit sequence>/g,'GUEST-CHAR-SHORT-<3-digit sequence>')
- .replace(/GUEST-VOICE-E<episode number>-<3-digit sequence>/g,'GUEST-VOICE-SHORT-<3-digit sequence>');
+ .replace(/episode/gi,'short')
+ .replace(/episodes/gi,'shorts')
+ .replace(/GUEST-CHAR-E<short number>-<3-digit sequence>/gi,'GUEST-CHAR-SHORT-<3-digit sequence>')
+ .replace(/GUEST-VOICE-E<short number>-<3-digit sequence>/gi,'GUEST-VOICE-SHORT-<3-digit sequence>')
+ .replace(/GUEST-CHAR-E<episode number>-<3-digit sequence>/gi,'GUEST-CHAR-SHORT-<3-digit sequence>')
+ .replace(/GUEST-VOICE-E<episode number>-<3-digit sequence>/gi,'GUEST-VOICE-SHORT-<3-digit sequence>');
 return [
 'ANIMALVERSE STUDIO — VIRAL SHORTS MASTER COMMAND',
-'VERSION: STANDALONE SHORTS MASTER 3.0',
+'VERSION: VIRAL SHORTS MASTER 3.1',
 'MODE: STANDALONE VIRAL SHORT — NOT AN EPISODE',
 'TOTAL RUNTIME: EXACTLY 24 OR 36 SECONDS',
 'SCENE DURATION: EXACTLY 12 SECONDS PER SCENE',
@@ -540,6 +544,13 @@ shortRules,
 '5. For this mode, story and production descriptions are English only; spoken dialogue is Bengali Unicode only.',
 '6. Runtime is exactly 24 or 36 seconds; scene count is exactly 2 or 3 respectively; every scene is exactly 12 seconds.',
 '7. The permanent character, voice, anatomy, relationship, visual realism, audio, location and change-control rules remain in force. Use only the characters and locations required by the approved story.',
+'8. CONTINUITY BOUNDARY: Carry forward only permanent canon (identity, species, appearance, locked outfit, personality, relationships, Voice ID and approved location descriptions). Do NOT carry story events, timeline, injuries, possessions, promises, secrets, mysteries, threats, emotional states, consequences or ending states from one standalone short into another. Only make shorts plot-connected when the user explicitly requests and approves that connection.',
+'9. OUTFIT PRIORITY: A permanent character outfit in the Character Library overrides any general master-rule wording that permits fashionable, fitted or scene-appropriate wardrobe changes. Never alter clothing, accessories, colors or styling for a scene unless the user explicitly approves a permanent or short-specific change.',
+'10. STORY PROP AUTHORITY: During Stage 1 only, create and describe any ordinary non-character story prop genuinely needed for the approved short, including its appearance, purpose, starting position and handling. List every such prop in the approved story. After story approval, Stage 2 and all later stages may use only those listed props and may not invent, replace or alter them. A new character or new location must be proposed separately and receive explicit user approval BEFORE it is included in the story; never silently create a guest or location.',
+'11. GUEST CAST CONTROL: Use GUEST-CHAR-SHORT-001, GUEST-CHAR-SHORT-002 and GUEST-VOICE-SHORT-001, etc., with sequential unique numbering inside this short. Do not use episode-number formats. Guest IDs expire with the short and must never be treated as permanent library entries or reused as core IDs. A guest may return only after the user explicitly approves the return and its identity/voice continuity.',
+'12. TWIST AND PAYOFF: A twist is optional. When no natural twist fits, use a satisfying emotional, visual, comedic or action payoff. Never force a twist, cliffhanger, sequel hook or unresolved ending.',
+'13. TERMINOLOGY: All workflow references, headings and generated outputs must say “short” or “scene”, never “episode”. Do not generate Series Memory, Episode Handoff, episode numbering, next-episode seeds or plot-continuity instructions.',
+'14. DIALOGUE AND AUDIO: Dialogue must match the approved Bengali Unicode lines exactly, with the correct speaker and Voice ID. Do not add ad-libs, narration, vocal reactions or off-screen speech. If the approved story marks a beat silent, it contains no speech or vocalization. Use original instrumental background music only where the approved master audio rules allow it; no vocals. Preserve all existing detailed voice-DNA and Bengali dialogue preparation rules.'
 '',
 'INDIVIDUAL SCENE VIDEO PROMPT — ONLY WHEN REQUESTED',
 'After the approved story and scene breakdown exist, when the user selects or supplies one scene and asks for its video prompt, return ONLY that selected scene’s final text-to-video prompt. Exactly 12 seconds, 9:16 vertical. English production instructions, exact approved Bengali dialogue, correct Character IDs, Voice IDs, Location ID, props, action chronology, camera direction, lighting, performance, audio and continuity. Do not generate other scenes, rewrite dialogue, add events, or include an introduction or explanation. Maximum 5,000 characters including spaces and punctuation; stay safely below the limit.',

@@ -1,6 +1,6 @@
 # ANIMALVERSE STUDIO
 
-A static, text-only cinematic animal story and text-to-video prompt production workspace.
+A static, text-only cinematic animal story and text-to-video prompt production workspace. Every generated scene is permanently fixed at exactly 12 seconds.
 
 ## Publish with GitHub Pages
 
@@ -9,12 +9,13 @@ A static, text-only cinematic animal story and text-to-video prompt production w
 3. The included workflow `.github/workflows/pages.yml` deploys the site automatically after pushes to `main`.
 4. Open the Actions tab and wait for **Deploy ANIMALVERSE STUDIO to GitHub Pages** to finish successfully.
 
-Expected URL: https://saddamhosen7k.github.io/animalverse-studio/
+Expected URL: https://saddamalanwalker-ctrl.github.io/animalverse-12s/
 
 ## Included
 
 - Long Video and Short Video modes.
-- Story command builder and scene-by-scene text-to-video prompt builder.
+- Story command builder and scene-by-scene text-to-video prompt builder, with a single fixed 12-second duration across story generation, dialogue timing, breakdown, commands, prompts and validation.
+- Viral Shorts use either 2 scenes (24 seconds) or 3 scenes (36 seconds), with every scene fixed at 12 seconds.
 - Text-only Character, Voice, and Location libraries with stable IDs.
 - Master identity, outfit, voice, location, prop, camera, continuity, realism and output locks.
 - Previous-scene continuity notes and final-frame handoff fields.

@@ -2,7 +2,9 @@ name: AnimalVerse UI Smoke Test
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'feat/**']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -29,6 +31,20 @@ jobs:
             assert rule in s, f'Missing production quality guardrail: {rule}'
           print('Character Manager governance: PASS — read-only UI, approval safeguards and canonical library policy verified')
           print('AI prompt guardrails: PASS — photorealistic animal style, no text/watermarks and instrumental-only audio policy verified')
+          duration_rules = [
+            'const clip=12;',
+            'if(count>24)',
+            'else if(count>=20)',
+            'maximum is 3 speaker turns in one 12-second clip',
+            'CLIP: EXACTLY 12 SECONDS',
+            'DURATION: EXACTLY 12 SECONDS'
+          ]
+          for rule in duration_rules:
+            assert rule in s, f'Missing 12-second fixed-duration rule: {rule}'
+          retired_rules = ['15-second clip', '15-second scenes', 'EXACTLY 15 SECONDS', 'const clip=15;']
+          for rule in retired_rules:
+            assert rule not in s, f'Legacy 15-second rule remains in app source: {rule}'
+          print('12-second fixed-duration audit: PASS — state, dialogue limits, scene validation, scene command and video-prompt duration are locked to 12 seconds')
           scripts=re.findall(r'<script\b[^>]*>([\s\S]*?)</script>',s,re.I)
           assert scripts, 'No inline script found'
           open('/tmp/app.js','w',encoding='utf-8').write('\n'.join(scripts))
@@ -69,6 +85,49 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             await page.goto('http://127.0.0.1:4173/index.html');
             await page.waitForTimeout(500);
+            // Test dialogue limits through the public BUILD SCENES workflow.
+            // bengaliDialogueAudit is intentionally private inside the app IIFE.
+            const dialogueContext=await browser.newContext();
+            await dialogueContext.grantPermissions(['clipboard-read','clipboard-write']);
+            const dialoguePage=await dialogueContext.newPage();
+            await dialoguePage.goto('http://127.0.0.1:4173/index.html');
+            await dialoguePage.locator('#episodeSelect').selectOption('mode:episode');
+            await dialoguePage.locator('#breakdownBox').evaluate(el=>{el.open=true});
+            const dialogueFixture=dialogue=>[
+              'SCENE 01 — Dialogue timing test',
+              'CHARACTER IDS: CHAR-001',
+              'VOICE IDS: VOICE-001',
+              'LOCATION ID: LOC-001',
+              'DURATION: EXACTLY 12 SECONDS',
+              'ACTION: SHERU BHAI greets the camera on the village path.',
+              'DIALOGUE: '+dialogue,
+              'CAMERA: Static medium shot.',
+              'CONTINUITY: Keep the same identity and location.'
+            ].join('\n');
+            const runDialogueBuild=async(label,dialogue,expectedFailure)=>{
+              await dialoguePage.locator('#storyTab').click();
+              await dialoguePage.locator('#breakdownBox').evaluate(el=>{el.open=true});
+              const fixture=dialogueFixture(dialogue);
+              await dialoguePage.evaluate(t=>navigator.clipboard.writeText(t),fixture);
+              await dialoguePage.locator('#pasteBreakdown').evaluate(el=>el.click());
+              await dialoguePage.waitForFunction(t=>document.querySelector('#breakdownInput')?.value===t,fixture);
+              const before=await dialoguePage.locator('#sceneList .scene-item').count();
+              await dialoguePage.locator('#buildScenes').click();
+              await dialoguePage.waitForFunction(()=>{const t=document.querySelector('#toast')?.innerText||'';return t.includes('scenes created')||t.includes('BUILD BLOCKED')});
+              const message=await dialoguePage.locator('#toast').innerText();
+              const after=await dialoguePage.locator('#sceneList .scene-item').count();
+              if(expectedFailure){
+                if(!message.includes(expectedFailure)) throw new Error(label+' dialogue was not blocked correctly: '+message);
+                if(after!==before) throw new Error(label+' blocked dialogue changed the existing scene list');
+              }else{
+                if(!message.includes('1 scenes created')||after!==1) throw new Error(label+' dialogue should be accepted by the 12-second validator: '+message);
+              }
+            };
+            await runDialogueBuild('24-word','CHAR-001 | VOICE-001 | SHERU BHAI: '+Array(24).fill('হ্যালো').join(' '),'');
+            await runDialogueBuild('25-word','CHAR-001 | VOICE-001 | SHERU BHAI: '+Array(25).fill('হ্যালো').join(' '),'maximum is 24 for one 12-second clip');
+            await runDialogueBuild('four-turn',Array(4).fill('CHAR-001 | VOICE-001 | SHERU BHAI: হ্যালো').join('\n'),'maximum is 3 speaker turns in one 12-second clip');
+            await dialogueContext.close();
+            console.log('PASS: DIALOGUE TIMING — 24-word exchange accepted; 25 words and 4 speaker turns blocked');
             // Video commands remain text-to-video; reference-image management is isolated to the Master Log popup.
             const fileInputs=await page.locator('input[type="file"]').evaluateAll(nodes=>nodes.map(n=>({id:n.id,accept:n.accept})));
             if(fileInputs.some(x=>x.id!=='backupFile'||(x.accept&& !x.accept.includes('json')))) throw new Error('Unexpected image/reference upload control found in text-only workflow');
@@ -106,7 +165,7 @@ jobs:
             await page.waitForFunction(t=>document.querySelector('#storyInput').value===t,approvedStory);
 
             await page.locator('#breakdownBox summary').click();
-            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 15 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.'));
+            await page.evaluate(()=>navigator.clipboard.writeText('SCENE 01 — Opening\nCHARACTER IDS: CHAR-008\nVOICE IDS: NONE\nLOCATION ID: LOC-001\nDURATION: EXACTLY 12 SECONDS\nCHARACTER LOG: CHAR-008 MIRA — approved permanent rabbit identity.\nACTION: MIRA enters a quiet library.\nPROPS: The silver key is not yet shown as missing.\nThe key remains on the oak desk.\nEXPRESSIONS: MIRA looks curious, not frightened.\nDIALOGUE: No dialogue.\nCAMERA: Wide shot.'));
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
 
@@ -133,7 +192,7 @@ jobs:
             console.log('PASS: EPISODE COPY COMMAND — generated scene command includes parsed story breakdown fields');
 
             // Exercise actual permanent Character / Voice / Location lock resolution using the normal UI flow.
-            const lockedBreakdown='SCENE 01 — Sheru greets the village\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDURATION: exactly 15 seconds\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\nACTION: SHERU BHAI walks along the village path and greets the camera.\nDIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\nCAMERA: Medium tracking shot, eye-level.\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
+            const lockedBreakdown='SCENE 01 — Sheru greets the village\nCHARACTER IDS: CHAR-001\nVOICE IDS: VOICE-001\nLOCATION ID: LOC-001\nDURATION: exactly 12 seconds\nCHARACTER LOG: CHAR-001 SHERU BHAI; preserve approved permanent identity and outfit.\nACTION: SHERU BHAI walks along the village path and greets the camera.\nDIALOGUE: CHAR-001 | VOICE-001 | SHERU BHAI: সবাই কেমন আছো?\nCAMERA: Medium tracking shot, eye-level.\nCONTINUITY: Keep SHERU BHAI identity, permanent outfit and village geography unchanged.';
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#breakdownBox').evaluate(e=>{e.open=false});
@@ -143,7 +202,7 @@ jobs:
             await page.locator('#pasteBreakdown').evaluate(el=>el.click());
             await page.waitForFunction(()=>document.querySelector('#breakdownInput')?.value.includes('CHARACTER IDS: CHAR-001'));
             await page.locator('#ratioSelect').evaluate(el=>{el.value='9:16';el.dispatchEvent(new Event('change',{bubbles:true}))});
-            await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='15') throw new Error('Scene duration must be locked to exactly 15 seconds')});
+            await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='12') throw new Error('Scene duration must be locked to exactly 12 seconds')});
             await page.locator('#buildScenes').click();
             // BUILD SCENES may leave the Story tab selected. Open the Scenes tab explicitly.
             await page.waitForFunction(()=>document.querySelector('#sceneEditor')?.innerText.includes('SCENE PREFLIGHT: READY'));
@@ -152,7 +211,7 @@ jobs:
             await page.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideoCommand')).display!=='none' && document.querySelector('#copyVideoCommand').getClientRects().length>0);
             await page.locator('#copyVideoCommand').click();
             const lockedSceneCommand=await page.evaluate(()=>navigator.clipboard.readText());
-            for(const required of ['CHAR-001','SHERU BHAI','PERMANENT OUTFIT','VOICE-001','LOC-001','Sunvale Valley — Main Village','9:16','15 SECONDS','SHERU BHAI: সবাই কেমন আছো?']) {
+            for(const required of ['CHAR-001','SHERU BHAI','PERMANENT OUTFIT','VOICE-001','LOC-001','Sunvale Valley — Main Village','9:16','12 SECONDS','SHERU BHAI: সবাই কেমন আছো?']) {
               if(!lockedSceneCommand.includes(required)) throw new Error('Episode scene command lost permanent lock or scene field: '+required);
             }
             if(lockedSceneCommand.includes('No permanent core character was resolved')||lockedSceneCommand.includes('LOCATION ID NOT RESOLVED')) throw new Error('Episode scene command failed to resolve canonical identity or location locks');
@@ -163,7 +222,7 @@ jobs:
             const episodeStarterClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!episodeStarterClip.trim()||!episodeStarterClip.toUpperCase().includes('EPISODE')) throw new Error('Episode COPY STARTER did not generate an episode starter command');
             for(const required of ['DAILY TREND RESEARCH','STAGE 1 STORY CREATION SCOPE','STAGE 2 — SCENE BREAKDOWN ONLY','STAGE 3 — SCENE SPLITTING','STAGE 4 — ONE VIDEO PROMPT PER SCENE','STAGE 5 — EPISODE HANDOFF','SERIES MEMORY AND EPISODE HANDOFF','QUALITY GATE','No image generation']) if(!episodeStarterClip.includes(required)) throw new Error('Episode COPY STARTER missing required instruction: '+required);
-            if(episodeStarterClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY STARTER still contains rigid scene-count/runtime conflict');
+            if(episodeStarterClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 12 seconds')) throw new Error('Episode COPY STARTER still contains rigid scene-count/runtime conflict');
             if(!episodeStarterClip.includes('Story fidelity overrides runtime preferences')) throw new Error('Episode COPY STARTER missing adaptive story-first runtime rule');
             for(const required of ['No on-screen text, captions, subtitles, logos or watermarks','CINEMATIC PHOTOREALISTIC']) if(!episodeStarterClip.includes(required)) throw new Error('Episode production prompt missing quality guardrail: '+required);
             console.log('PASS: PROMPT QUALITY GUARDRAILS — generated Episode starter contains photorealistic style, no-text/watermark and no-vocals rules');
@@ -172,7 +231,7 @@ jobs:
             const episodeBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!episodeBreakdownCommandClip.trim()||!episodeBreakdownCommandClip.toUpperCase().includes('BREAKDOWN')) throw new Error('Episode COPY BREAKDOWN did not generate a breakdown command');
             for(const required of ['APPROVED FULL STORY',approvedStory,'STORY FIDELITY','ADAPTIVE STORY-BASED RUNTIME VALIDATION','CHARACTER IDENTITY','LOCATION AND PROP IDENTITY LOCK','CHARACTER CONTINUITY','DIALOGUE INTEGRITY','REQUIRED SCENE FORMAT','CHARACTER LOG','PROPS:','EXPRESSIONS:','CAMERA','CONTINUITY']) if(!episodeBreakdownCommandClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing required content: '+required);
-            if(episodeBreakdownCommandClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 15 seconds')) throw new Error('Episode COPY BREAKDOWN contains rigid runtime instruction');
+            if(episodeBreakdownCommandClip.includes('For a 3–5 minute episode, create 12–20 scenes, each exactly 12 seconds')) throw new Error('Episode COPY BREAKDOWN contains rigid runtime instruction');
             if(!episodeBreakdownCommandClip.includes('closing fence MUST be the absolute final content')) throw new Error('Episode COPY BREAKDOWN missing final code-block output rule');
             console.log('PASS: EPISODE COPY BREAKDOWN — approved story and all production-critical breakdown rules verified');
 
@@ -206,10 +265,10 @@ jobs:
             if(viralUiState.bodyClass.includes('mode-unselected')||viralUiState.buttonDisplay==='none') throw new Error('Viral mode did not reveal workspace controls: '+JSON.stringify(viralUiState));
             await page.waitForFunction(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.length===1);
             const viralRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').viralShorts?.[0]||{});
-            if(viralRecord.storyLength!=='30–45 seconds'||viralRecord.seriesMemory!==''||viralRecord.ratio!=='9:16') throw new Error('Viral Short must be independent, 30–45 seconds and permanently vertical 9:16; got '+JSON.stringify({storyLength:viralRecord.storyLength,seriesMemory:viralRecord.seriesMemory,ratio:viralRecord.ratio}));
+            if(viralRecord.storyLength!=='24–36 seconds'||viralRecord.seriesMemory!==''||viralRecord.ratio!=='9:16') throw new Error('Viral Short must be independent, 24–36 seconds and permanently vertical 9:16; got '+JSON.stringify({storyLength:viralRecord.storyLength,seriesMemory:viralRecord.seriesMemory,ratio:viralRecord.ratio}));
             await page.locator('#copyStarter').click();
             const viralStarter=await page.evaluate(()=>navigator.clipboard.readText());
-            if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('30–45 SECONDS')||viralStarter.includes('GENERATE EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
+            if(!viralStarter.includes('STANDALONE VIRAL SHORT')||!viralStarter.includes('24–36 SECONDS')||viralStarter.includes('GENERATE EPISODE HANDOFF')) throw new Error('Viral Shorts starter is not isolated from Episode continuity');
             for(const required of ['FIRST RESPONSE','TREND CHECK','STORY SHAPE','RUNTIME:','PERMANENT CHARACTER LIBRARY','PERMANENT VOICE LIBRARY','APPROVED LOCATION LIBRARY','MASTER LOCKS','AUDIO:','VISUAL OUTPUT:','WORKFLOW:','OUTPUT RULE:']) if(!viralStarter.includes(required)) throw new Error('Viral COPY STARTER missing required instruction: '+required);
             if(viralStarter.includes('SERIES MEMORY:')||viralStarter.includes('SERIES BIBLE:')||viralStarter.includes('EPISODE HANDOFF:')) throw new Error('Viral COPY STARTER leaked actual episode continuity data');
             console.log('PASS: VIRAL COPY STARTER CONTENT — hook, runtime, libraries, audio, visual and standalone workflow verified');
@@ -222,16 +281,16 @@ jobs:
             await page.locator('#copyBreakdown').click();
             const viralBreakdownCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralBreakdownCommandClip.includes('VIRAL SHORT SCENE BREAKDOWN COMMAND')||!viralBreakdownCommandClip.includes('NO EPISODE CONTINUITY')||viralBreakdownCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY BREAKDOWN did not generate standalone instructions');
-            if(!viralBreakdownCommandClip.includes(approvedStory)||!viralBreakdownCommandClip.includes('30–45 seconds')||!viralBreakdownCommandClip.includes('cumulative timeline')) throw new Error('Viral COPY BREAKDOWN missing approved story or runtime/timeline rules');
+            if(!viralBreakdownCommandClip.includes(approvedStory)||!viralBreakdownCommandClip.includes('24–36 seconds')||!viralBreakdownCommandClip.includes('cumulative timeline')) throw new Error('Viral COPY BREAKDOWN missing approved story or runtime/timeline rules');
             for(const required of ['CHARACTER IDS','VOICE IDS','LOCATION ID','DURATION','CHARACTER LOG','ACTION','PROPS','EXPRESSIONS','DIALOGUE','CAMERA','CONTINUITY','chronological']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing required scene field/rule: '+required);
             if(!viralBreakdownCommandClip.includes('closing fence must be the final content')) throw new Error('Viral COPY BREAKDOWN missing final code-block output rule');
             for(const required of ['CHAR-007 | ZAYAN','VOICE: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT','ZAYAN is the young male white-lion cub']) if(!viralBreakdownCommandClip.includes(required)) throw new Error('Viral COPY BREAKDOWN missing canonical ZAYAN profile: '+required);
-            console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 30–45s timeline and all required scene fields verified');
+            console.log('PASS: VIRAL COPY BREAKDOWN CONTENT — story fidelity, 24–36s timeline and all required scene fields verified');
                         const viralBreakdown=`SCENE 01 — Find the key
             CHARACTER IDS: CHAR-001, CHAR-007
             VOICE IDS: VOICE-001, VOICE-007
             LOCATION ID: LOC-001
-            DURATION: exactly 15 seconds
+            DURATION: exactly 12 seconds
             CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
             ACTION: SHERU BHAI and ZAYAN find a silver key on the oak desk.
             PROPS: Silver key; oak desk.
@@ -243,7 +302,7 @@ jobs:
             CHARACTER IDS: CHAR-001, CHAR-007
             VOICE IDS: VOICE-001, VOICE-007
             LOCATION ID: LOC-001
-            DURATION: exactly 15 seconds
+            DURATION: exactly 12 seconds
             CHARACTER LOG: SHERU BHAI and ZAYAN, same approved identities; ZAYAN wears his permanent royal-blue-and-white prince outfit.
             ACTION: SHERU BHAI and ZAYAN return the silver key to the oak desk.
             PROPS: Same silver key; same oak desk.
@@ -255,7 +314,7 @@ jobs:
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 01'));
             await page.locator('#buildScenes').click();
-            if(await page.locator('#sceneList .scene-item').count()!==2) throw new Error('Viral BUILD SCENES failed: expected exactly two 15-second scenes');
+            if(await page.locator('#sceneList .scene-item').count()!==2) throw new Error('Viral BUILD SCENES failed: expected exactly two 12-second scenes');
             await page.locator('#scenesTab').click();
             await page.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             await page.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideoCommand')).display!=='none' && document.querySelector('#copyVideoCommand').getClientRects().length>0);
@@ -263,26 +322,26 @@ jobs:
             const viralSceneCommandClip=await page.evaluate(()=>navigator.clipboard.readText());
             if(!viralSceneCommandClip.includes('VIRAL SHORT')||!viralSceneCommandClip.includes('SCENE 01')||viralSceneCommandClip.includes('EPISODE HANDOFF')) throw new Error('Viral COPY COMMAND did not produce a standalone viral scene command');
             for(const required of ['CHAR-007 | ZAYAN','PERMANENT VOICE ID: VOICE-007','ZAYAN — স্থায়ী বাংলা সিনেমাটিক কণ্ঠ','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT']) if(!viralSceneCommandClip.includes(required)) throw new Error('Viral COPY COMMAND did not resolve ZAYAN identity/voice lock: '+required);
-            // Viral 45-second validation: exactly three 15-second scenes; reject one-scene shorts.
-            const viral45Breakdown=[
-              'SCENE 01 — Viral 45s opening','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI enters the village square.',
-              'SCENE 02 — Viral 45s escalation','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI notices a silver key on the table.',
-              'SCENE 03 — Viral 45s payoff','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
-              'DURATION: EXACTLY 15 SECONDS','ACTION: SHERU BHAI returns the key and smiles.'
+            // Viral 36-second validation: exactly three 12-second scenes; reject one-scene shorts.
+            const viral36Breakdown=[
+              'SCENE 01 — Viral 36s opening','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
+              'DURATION: EXACTLY 12 SECONDS','ACTION: SHERU BHAI enters the village square.',
+              'SCENE 02 — Viral 36s escalation','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
+              'DURATION: EXACTLY 12 SECONDS','ACTION: SHERU BHAI notices a silver key on the table.',
+              'SCENE 03 — Viral 36s payoff','CHARACTER IDS: CHAR-001','VOICE IDS: VOICE-001','LOCATION ID: LOC-001',
+              'DURATION: EXACTLY 12 SECONDS','ACTION: SHERU BHAI returns the key and smiles.'
             ].join('\n');
             await page.evaluate(()=>window.confirm=()=>true);
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#breakdownBox').evaluate(el=>{el.open=true});
             await page.locator('#clearBreakdown').click();
-            await page.evaluate(t=>navigator.clipboard.writeText(t),viral45Breakdown);
+            await page.evaluate(t=>navigator.clipboard.writeText(t),viral36Breakdown);
             await page.locator('#pasteBreakdown').click();
-            await page.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,viral45Breakdown);
+            await page.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,viral36Breakdown);
             await page.locator('#buildScenes').click();
-            if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Viral 45-second mode must build exactly three 15-second scenes');
-            const invalidViralShort='SCENE 01 — Too short\nDURATION: EXACTLY 15 SECONDS\nACTION: SHERU BHAI stands still.';
+            if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Viral 36-second mode must build exactly three 12-second scenes');
+            const invalidViralShort='SCENE 01 — Too short\nDURATION: EXACTLY 12 SECONDS\nACTION: SHERU BHAI stands still.';
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#breakdownBox').evaluate(el=>{el.open=true});
@@ -291,9 +350,9 @@ jobs:
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,invalidViralShort);
             await page.locator('#buildScenes').click();
-            if(!(await page.locator('#toast').innerText()).includes('Viral Shorts need exactly 2 scenes (30s) or 3 scenes (45s)')) throw new Error('Viral Shorts accepted an invalid one-scene runtime');
-            if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Rejected one-scene Viral breakdown overwrote the previous valid 45-second scene build');
-            console.log('PASS: VIRAL RUNTIME VALIDATION — 30 seconds uses 2 scenes, 45 seconds uses 3 scenes, invalid one-scene short is blocked');
+            if(!(await page.locator('#toast').innerText()).includes('Viral Shorts need exactly 2 scenes (24s) or 3 scenes (36s)')) throw new Error('Viral Shorts accepted an invalid one-scene runtime');
+            if(await page.locator('#sceneList .scene-item').count()!==3) throw new Error('Rejected one-scene Viral breakdown overwrote the previous valid 36-second scene build');
+            console.log('PASS: VIRAL RUNTIME VALIDATION — 24 seconds uses 2 scenes, 36 seconds uses 3 scenes, invalid one-scene short is blocked');
             await page.locator('#scenesTab').click();
             await page.waitForFunction(()=>document.querySelector('#scenesView')?.classList.contains('active'));
             const viralVideoPrompt='VIRAL SHORT VIDEO PROMPT TEST — cinematic photorealistic rabbit returns the silver key, no text or watermark.';
@@ -354,7 +413,9 @@ jobs:
                 e?.locations?.some(x=>x.id==='CUSTOM-LOC-01') &&
                 e.story==='LEGACY STORY MUST SURVIVE' &&
                 e.breakdown==='LEGACY BREAKDOWN MUST SURVIVE' &&
-                e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE';
+                e.scenes?.[0]?.dialogue==='LEGACY DIALOGUE MUST SURVIVE' &&
+                String(e.sceneDuration)==='12' &&
+                String(e.scenes?.[0]?.duration)==='12';
             },{timeout:5000});
             // Invalid backup must be rejected without mutating the currently restored workspace.
             const beforeInvalidRestore=await page.evaluate(()=>localStorage.getItem('animalverseStudio_premium_v2'));
@@ -368,24 +429,24 @@ jobs:
 
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
-            // Aspect Ratio remains selectable; scene duration is permanently locked to exactly 15 seconds.
+            // Aspect Ratio remains selectable; scene duration is permanently locked to exactly 12 seconds.
             await page.locator('#storyView details.workbox:not(#storyBox):not(#breakdownBox)').evaluate(el=>{el.open=true});
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active') && document.querySelector('#storyView details.workbox:not(#storyBox):not(#breakdownBox)')?.open===true && getComputedStyle(document.querySelector('#ratioSelect')).display!=='none');
             if(await page.locator('#videoTypeSelect').count()!==0) throw new Error('Removed VIDEO TYPE control is still visible in the UI');
             await page.locator('#ratioSelect').selectOption('16:9');
-            await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='15') throw new Error('Scene duration must be locked to exactly 15 seconds')});
+            await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='12') throw new Error('Scene duration must be locked to exactly 12 seconds')});
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='15';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='12';
             });
             await page.reload();
             await page.locator('#storyTab').click();
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             await page.locator('#storyView details.workbox summary').first().click();
-            await page.waitForFunction(()=>document.querySelector('#ratioSelect')?.value==='16:9'&&document.querySelector('#durationSelect')?.value==='15');
+            await page.waitForFunction(()=>document.querySelector('#ratioSelect')?.value==='16:9'&&document.querySelector('#durationSelect')?.value==='12');
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='15';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='12';
             });
 
             // Auto-save must retain story and breakdown after a fresh page load.
@@ -417,21 +478,21 @@ jobs:
             if(!breakdownClip.includes('SCENE 01')) throw new Error('Copy Breakdown clipboard content missing');
             for(const required of ['The nine permanent core characters','ZAYAN (CHAR-007 / VOICE-007)','VOICE ID: VOICE-007','ROYAL-BLUE-AND-WHITE PRINCE OUTFIT']) if(!breakdownClip.includes(required)) throw new Error('Episode COPY BREAKDOWN missing canonical ZAYAN rule/profile: '+required);
 
-            // A new Episode inherits the selected Aspect Ratio; the permanent scene-duration lock remains 15 seconds.
+            // A new Episode inherits the selected Aspect Ratio; the permanent scene-duration lock remains 12 seconds.
             await page.locator('#ratioSelect').evaluate(el=>{el.value='16:9';el.dispatchEvent(new Event('change',{bubbles:true}))});
             await page.locator('#addEpisode').click();
             await page.waitForFunction(()=>{
               const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');
               const e=d.episodes?.find(x=>x.id===d.activeId);
-              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='15';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='12';
             });
             await page.waitForFunction(()=>{
               const e=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0];
-              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='15';
+              return e?.ratio==='16:9'&&String(e?.sceneDuration)==='12';
             });
 
             // Remaining controls: previous/next scene, prompt limit/counter, and clear buttons.
-            const twoScenes='SCENE 01 — First scene\nDURATION: EXACTLY 15 SECONDS\nACTION: Rabbit enters the library.\nSCENE 02 — Second scene\nDURATION: EXACTLY 15 SECONDS\nACTION: Rabbit picks up the silver key.';
+            const twoScenes='SCENE 01 — First scene\nDURATION: EXACTLY 12 SECONDS\nACTION: Rabbit enters the library.\nSCENE 02 — Second scene\nDURATION: EXACTLY 12 SECONDS\nACTION: Rabbit picks up the silver key.';
             await page.evaluate(t=>navigator.clipboard.writeText(t),twoScenes);
             await page.locator('#pasteBreakdown').click();
             await page.waitForFunction(()=>document.querySelector('#breakdownInput').value.includes('SCENE 02'));
@@ -610,7 +671,7 @@ jobs:
             console.log('PASS: MOBILE RESPONSIVE LAYOUT — 390px Episode and Viral modes show primary controls without horizontal overflow');
             await mobile.close();
 
-            // Additional critical edge cases: multi-scene parsing, permanent 15-second duration lock, exact prompt payload, prompt-size guard and invalid-backup safety.
+            // Additional critical edge cases: multi-scene parsing, permanent 12-second duration lock, exact prompt payload, prompt-size guard and invalid-backup safety.
             const qa=await context.newPage();
             qa.on('pageerror',e=>errors.push('QA: '+e.message));
             await qa.goto('http://127.0.0.1:4173/index.html');
@@ -641,9 +702,16 @@ jobs:
             await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,edgeBreakdown);
             await qa.locator('#buildScenes').click();
-            if(!(await qa.locator('#toast').innerText()).includes('without a valid 15-second DURATION line')) throw new Error('BUILD SCENES did not reject non-15-second durations');
+            if(!(await qa.locator('#toast').innerText()).includes('without a valid 12-second DURATION line')) throw new Error('BUILD SCENES did not reject non-12-second durations');
             if(await qa.locator('#sceneList .scene-item').count()!==0) throw new Error('Invalid-duration breakdown unexpectedly created scenes');
-            const validEdgeBreakdown=edgeBreakdown.replace('DURATION: 99 seconds','DURATION: exactly 15 seconds').replace('DURATION: 1 second','DURATION: exactly 15 seconds');
+            const legacy15Breakdown=edgeBreakdown.replace('DURATION: 99 seconds','DURATION: exactly 15 seconds').replace('DURATION: 1 second','DURATION: exactly 15 seconds');
+            await qa.evaluate(t=>navigator.clipboard.writeText(t),legacy15Breakdown);
+            await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
+            await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,legacy15Breakdown);
+            await qa.locator('#buildScenes').click();
+            if(!(await qa.locator('#toast').innerText()).includes('without a valid 12-second DURATION line')) throw new Error('BUILD SCENES accepted a legacy 15-second duration in the 12-second-only app');
+            if(await qa.locator('#sceneList .scene-item').count()!==0) throw new Error('Legacy 15-second breakdown unexpectedly created scenes');
+            const validEdgeBreakdown=edgeBreakdown.replace('DURATION: 99 seconds','DURATION: exactly 12 seconds').replace('DURATION: 1 second','DURATION: exactly 12 seconds');
             await qa.evaluate(t=>navigator.clipboard.writeText(t),validEdgeBreakdown);
             await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
             await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,validEdgeBreakdown);
@@ -651,8 +719,10 @@ jobs:
             await qa.waitForFunction(()=>document.querySelectorAll('#sceneList .scene-item').length===2);
             const edgeScenes=await qa.evaluate(()=>JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}').episodes?.[0]?.scenes||[]);
             if(edgeScenes.length!==2) throw new Error('Multi-scene parser did not preserve both numbered scenes');
-            if(edgeScenes[0].duration!=='15') throw new Error('Duration upper bound failed; expected 15 seconds, got '+edgeScenes[0].duration);
-            if(edgeScenes[1].duration!=='15') throw new Error('Permanent 15-second scene-duration lock failed for Scene 02; expected 15 seconds, got '+edgeScenes[1].duration);
+            if(edgeScenes[0].duration!=='12') throw new Error('Duration upper bound failed; expected 12 seconds, got '+edgeScenes[0].duration);
+            if(edgeScenes[1].duration!=='12') throw new Error('Permanent 12-second scene-duration lock failed for Scene 02; expected 12 seconds, got '+edgeScenes[1].duration);
+            // The scene prompt is supplied by ChatGPT and pasted into the editor; the app does not expose a local prompt generator.
+            // Verify the public scene-command output below instead of calling the private makeVideoPrompt() function.
             if(!edgeScenes[0].props.includes('silver key')||!edgeScenes[0].expressions.includes('calm and confident')) throw new Error('Multi-line props or expressions were lost by the parser');
             // BUILD SCENES populates scene cards, but the Story tab may remain selected.
             // Explicitly open the Scenes tab before interacting with its hidden editor controls.
@@ -661,8 +731,8 @@ jobs:
             await qa.waitForFunction(()=>getComputedStyle(document.querySelector('#copyVideoCommand')).display!=='none' && document.querySelector('#copyVideoCommand').getClientRects().length>0);
             await qa.locator('#copyVideoCommand').click();
             const edgeCommand=await qa.evaluate(()=>navigator.clipboard.readText());
-            for(const required of ['CHAR-001 | SHERU BHAI','VOICE-001','LOC-001','silver key','calm and confident','SHERU BHAI: সবাই ভালো আছো?','DURATION: EXACTLY 15 SECONDS']) if(!edgeCommand.includes(required)) throw new Error('Critical scene command field missing: '+required);
-            console.log('PASS: CRITICAL SCENE PARSING — two scenes, ID locks, dialogue, props and expressions preserved; duration capped at 15s');
+            for(const required of ['CHAR-001 | SHERU BHAI','VOICE-001','LOC-001','silver key','calm and confident','SHERU BHAI: সবাই ভালো আছো?','DURATION: EXACTLY 12 SECONDS']) if(!edgeCommand.includes(required)) throw new Error('Critical scene command field missing: '+required);
+            console.log('PASS: CRITICAL SCENE PARSING — two scenes, ID locks, dialogue, props and expressions preserved; duration capped at 12s');
 
             // Unknown Character / Voice / Location IDs must be surfaced by preflight,
             // including IDs placed in props/expressions rather than the ID headings.
@@ -671,7 +741,7 @@ jobs:
               'CHARACTER IDS: CHAR-999',
               'VOICE IDS: VOICE-999',
               'LOCATION ID: LOC-999',
-              'DURATION: exactly 15 seconds',
+              'DURATION: exactly 12 seconds',
               'CHARACTER LOG: CHAR-999 UNKNOWN GUEST',
               'ACTION: An unknown guest enters the approved room.',
               'PROPS: A case marked VOICE-998 is placed on the table.',

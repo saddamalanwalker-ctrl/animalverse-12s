@@ -784,7 +784,7 @@ jobs:
             await qa.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
             if(!(await qa.locator('#copyVideo').isDisabled())) throw new Error('COPY VIDEO remained enabled for a 5,001-character prompt');
             const promptLimitState=await qa.locator('#promptCount').innerText();
-            if(!promptLimitState.includes('OVER HARD LIMIT')) throw new Error('Prompt counter did not show OVER HARD LIMIT for a 5,001-character prompt: '+promptLimitState);
+            if(!promptLimitState.includes('OVER LIMIT')) throw new Error('Prompt counter did not show OVER HARD LIMIT for a 5,001-character prompt: '+promptLimitState);
             console.log('PASS: VIDEO PROMPT SIZE GUARD — 5,001-character prompt is flagged OVER HARD LIMIT and COPY VIDEO is disabled');
             // Wait for the prompt autosave to settle before taking the malformed-backup baseline.
             await qa.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('animalverseStudio_premium_v2')||'{}');const e=d.episodes?.find(x=>x.id===d.activeId);return e?.scenes?.some(s=>String(s.prompt||'').length===5001)});

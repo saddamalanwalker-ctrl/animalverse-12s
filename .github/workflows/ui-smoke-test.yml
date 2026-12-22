@@ -768,6 +768,13 @@ jobs:
             if(sceneCountAfterInvalidBuild!==sceneCountBeforeInvalidBuild) throw new Error('Invalid speaker breakdown changed the scene list: before='+sceneCountBeforeInvalidBuild+', after='+sceneCountAfterInvalidBuild);
             console.log('PASS: SCENE REFERENCE PREFLIGHT — exact unknown speaker error shown and invalid BUILD adds no scenes');
 
+            // Restore the valid two-scene fixture after the rejected breakdown so Scene Studio controls exist.
+            await qa.evaluate(t=>navigator.clipboard.writeText(t),validEdgeBreakdown);
+            await qa.locator('#pasteBreakdown').evaluate(el=>el.click());
+            await qa.waitForFunction(t=>document.querySelector('#breakdownInput').value===t,validEdgeBreakdown);
+            await qa.locator('#buildScenes').click();
+            await qa.waitForFunction(()=>document.querySelectorAll('#sceneList .scene-item').length===2);
+
             // The app must block copying any manually pasted video prompt over 5,000 characters.
             // The invalid BUILD check above runs from the Story tab; open the Scenes tab before using scene-editor controls.
             await qa.locator('#scenesTab').click();

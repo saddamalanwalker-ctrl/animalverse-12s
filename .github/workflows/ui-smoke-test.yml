@@ -507,7 +507,8 @@ jobs:
 
             const overLimitPrompt='X'.repeat(5001);
             await page.evaluate(t=>navigator.clipboard.writeText(t),overLimitPrompt);
-            await page.locator('#pasteVideo').click();
+            // The scene may already contain a prompt, which hides the PASTE button; invoke its existing handler directly.
+            await page.locator('#pasteVideo').evaluate(el=>el.click());
             // Preserve the user's full pasted prompt even above 5,000 characters.
             // The counter and Optimize action expose the overflow without truncating data.
             await page.waitForFunction(t=>document.querySelector('#videoPrompt')?.value===t,overLimitPrompt);

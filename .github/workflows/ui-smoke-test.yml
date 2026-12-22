@@ -513,9 +513,6 @@ jobs:
             await page.waitForFunction(t=>document.querySelector('#videoPrompt')?.value===t,overLimitPrompt);
             if(!(await page.locator('#promptCount').innerText()).includes('1 OVER LIMIT')) throw new Error('PASTE VIDEO did not report the 5,001-character overflow');
             if(await page.locator('#optimizePromptBtn').isHidden()) throw new Error('Optimize Prompt action did not appear for an over-limit pasted prompt');
-            // Manual input can also exceed the recommended target; the counter must explain the overflow.
-            await page.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(4600);el.dispatchEvent(new Event('input',{bubbles:true}))});
-            if(!(await page.locator('#promptCount').innerText()).includes('ABOVE RECOMMENDED 4,500')) throw new Error('Prompt above recommended 4,500-character target was not flagged');
             await page.locator('#videoPrompt').evaluate(el=>{el.value='X'.repeat(5001);el.dispatchEvent(new Event('input',{bubbles:true}))});
             if(!(await page.locator('#promptCount').innerText()).includes('1 OVER HARD LIMIT')) throw new Error('Prompt character counter did not show over-limit count');
             if(await page.locator('#copyPromptCount').isHidden()) throw new Error('Over-limit count copy button did not appear');

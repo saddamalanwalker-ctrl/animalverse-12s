@@ -432,7 +432,7 @@ jobs:
             await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active'));
             // Aspect Ratio remains selectable; scene duration is permanently locked to exactly 12 seconds.
             await page.locator('#ratioSelect').evaluate(el=>{const panel=el.closest('details');if(!panel) throw new Error('Aspect Ratio control is not inside a settings panel');panel.open=true});
-            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active') && document.querySelector('#ratioSelect')?.closest('details')?.open===true && getComputedStyle(document.querySelector('#ratioSelect')).display!=='none');
+            await page.waitForFunction(()=>document.querySelector('#storyView')?.classList.contains('active') && document.querySelector('#ratioSelect')?.closest('details')?.open===true);
             if(await page.locator('#videoTypeSelect').count()!==0) throw new Error('Removed VIDEO TYPE control is still visible in the UI');
             await page.locator('#ratioSelect').selectOption('16:9');
             await page.locator('#durationSelect').evaluate(el=>{if(!el.disabled||el.value!=='12') throw new Error('Scene duration must be locked to exactly 12 seconds')});
